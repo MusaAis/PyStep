@@ -1,0 +1,108 @@
+<p align="center"><img src="assets/logo.svg" width="360" alt="PyStep"></p>
+
+<p align="center"><strong>Learn Python one plain-English step at a time.</strong></p>
+
+<p align="center">
+<a href="https://github.com/MusaAis/PyStep/actions/workflows/ci.yml"><img src="https://github.com/MusaAis/PyStep/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
+<img src="https://img.shields.io/badge/python-3.12-3776ab" alt="Python 3.12">
+<img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
+</p>
+
+PyStep is a web course that teaches Python from zero with short stories, example code and quizzes.
+Each lesson explains one idea with an everyday comparison, so a beginner can understand it and remember it.
+
+**Demo:** [pystep.vercel.app](https://pystep.vercel.app)
+
+## Why it matters
+
+- Many beginners stop when an explanation assumes knowledge they do not have yet.
+- Every lesson uses one everyday comparison, such as a variable as a labeled box.
+- Every example shows the code and the exact output it prints.
+- Every lesson ends with a one-line rule to memorize.
+- A wrong quiz answer starts a cooldown that sends the learner back to read the lesson.
+
+Details: [docs/lessons.md](docs/lessons.md)
+
+## Lessons
+
+| # | Lesson | Comparison |
+|---|--------|------------|
+| 1 | `print()` | a parrot that repeats what it is told |
+| 2 | Variables | a box with a name sticker |
+| 3 | Numbers and math | a calculator |
+| 4 | Strings | beads on a string |
+| 5 | `input()` | a computer that asks and listens |
+| 6 | `if` and `else` | a traffic light |
+| 7 | Lists | a backpack with numbered pockets |
+| 8 | Dictionaries | a phone contact list |
+| 9 | `for` loops | brushing teeth: the same stroke again |
+| 10 | `while` loops | stirring soup until it is hot |
+| 11 | Functions | a spell you invent and cast by name |
+| 12 | Errors | a friend saying which line confuses them |
+| 13 | Mini project | a number-guessing game that combines the basics |
+
+## How it works
+
+<p align="center"><img src="assets/architecture.svg" alt="Browser to Vercel to nginx to FastAPI to the lessons file"></p>
+
+- The frontend is static HTML, CSS and JavaScript hosted on Vercel.
+- Vercel forwards requests under `/api` to the API server, so the browser talks to one site.
+- nginx on an Oracle Cloud Ubuntu server terminates HTTPS and passes requests to FastAPI.
+- FastAPI returns the lessons from one JSON file and stores nothing.
+- Progress is saved in the learner's browser local storage.
+
+Details: [docs/index.md](docs/index.md)
+
+## Technology
+
+| Layer | Choice | Version |
+|-------|--------|---------|
+| Language | Python | 3.12 |
+| API | FastAPI, uvicorn | 0.168, 0.58 |
+| Frontend | HTML, CSS, JavaScript, no framework | n/a |
+| Server | nginx, certbot, systemd | Ubuntu packages |
+| Hosting | Vercel, Oracle Cloud, DuckDNS | n/a |
+| Tests | pytest, jsdom, GitHub Actions | 9.2, 26.1, n/a |
+
+## Quick start
+
+1. Clone and run the app. No account is needed.
+
+   ```
+   git clone https://github.com/MusaAis/PyStep.git && cd PyStep/backend
+   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+   SERVE_FRONTEND=1 .venv/bin/uvicorn app.main:app
+   ```
+
+   Open `http://127.0.0.1:8000` and see 13 lesson tiles.
+
+2. Run the checks: `.venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest -q`.
+   See `6 passed`.
+3. Run `python3 ../scripts/verify_lessons.py` from `backend/`. See `13 of 13 lesson examples match`.
+
+## Security model
+
+- The API is read-only. It answers GET requests and stores nothing.
+- The system has no accounts, passwords or personal data.
+- nginx serves HTTPS with a Let's Encrypt certificate and limits each address to 10 requests per second.
+- The frontend sends a content security policy that blocks scripts from other origins.
+- Browser origins that are not on the allow list receive no cross-origin permission.
+- The service runs under systemd with no new privileges and restarts after a failure.
+
+Scope and limits: [docs/security.md](docs/security.md)
+
+## Roadmap
+
+- More lessons: files, classes and modules.
+- A fix-the-bug exercise type.
+- Optional accounts that keep progress across devices.
+
+Details: [docs/index.md](docs/index.md)
+
+## License and model
+
+PyStep is released under the [MIT license](LICENSE). It is free to use and has no ads, payments or tracking.
+
+## Author
+
+Built by [Musa Ali](https://musaali.vercel.app) · [@Musa_Ais](https://x.com/Musa_Ais) on X

@@ -1,0 +1,17 @@
+[Unit]
+Description=PyStep API
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/PyStep/backend
+# Set only when the browser calls the API directly instead of through the Vercel rewrite:
+# Environment=ALLOWED_ORIGINS=https://pystep.vercel.app
+ExecStart=/home/ubuntu/PyStep/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

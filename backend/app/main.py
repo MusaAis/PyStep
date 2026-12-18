@@ -1,0 +1,66 @@
+"""PyStep: a small read-only API that serves the lessons."""
+import json
+import os
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
+
+BASE = Path(__file__).parent
+FRONTEND = BASE.parent.parent / "frontend"
+
+
+def load_lessons() -> list[dict]:
+    lessons = json.loads((BASE / "lessons.json").read_text(encoding="utf-8"))
+    ids = set()
+    for ls in lessons:
+        q = ls["quiz"]
+        assert ls["id"] not in ids, f"duplicate lesson id {ls['id']}"
+        ids.add(ls["id"])
+        assert len(q["options"]) >= 2, f"lesson {ls['id']} needs 2+ options"
+        assert 0 <= q["answer"] < len(q["options"]), f"bad answer index in lesson {ls['id']}"
+    return lessons
+
+
+LESSONS = load_lessons()  # fails fast at startup if the data is broken
+
+
+class SecurityHeaders(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        resp = await call_next(request)
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        return resp
+
+
+def create_app(origins: list[str] | None = None, serve_frontend: bool | None = None) -> FastAPI:
+    """origins: sites allowed to call the API from a browser (CORS).
+    Not needed when Vercel proxies /api through a rewrite (the production setup).
+    serve_frontend: also serve ../frontend at "/" for local use (env SERVE_FRONTEND=1)."""
+    if serve_frontend is None:
+        serve_frontend = os.getenv("SERVE_FRONTEND") == "1"
+    if origins is None:
+        origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+    app = FastAPI(title="PyStep API", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(SecurityHeaders)
+    if origins:
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET"], allow_headers=[])
+
+    @app.get("/api/lessons")
+    def lessons():
+        return JSONResponse(LESSONS, headers={"Cache-Control": "public, max-age=300"})
+
+    @app.get("/healthz")
+    def healthz():
+        return {"status": "ok", "lessons": len(LESSONS)}
+
+    if serve_frontend:
+        app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
+
+    return app
+
+
+app = create_app()

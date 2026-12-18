@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="250" viewBox="0 0 860 250" role="img" aria-label="PyStep architecture: browser, Vercel, nginx, FastAPI, lessons file">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b6480"/></marker></defs>
+  <style>
+    .b{fill:#fff;stroke:#6c4cf1;stroke-width:2}
+    .t{font:600 15px Arial,sans-serif;fill:#2b2438;text-anchor:middle}
+    .s{font:13px Arial,sans-serif;fill:#6b6480;text-anchor:middle}
+    .l{font:12px Arial,sans-serif;fill:#6b6480;text-anchor:middle}
+    .e{stroke:#6b6480;stroke-width:2;fill:none;marker-end:url(#a)}
+  </style>
+  <rect width="860" height="250" fill="#fff8ec"/>
+  <rect class="b" x="20" y="80" width="140" height="70" rx="10"/>
+  <text class="t" x="90" y="112">Browser</text><text class="s" x="90" y="132">learner</text>
+  <rect class="b" x="205" y="80" width="150" height="70" rx="10"/>
+  <text class="t" x="280" y="112">Vercel</text><text class="s" x="280" y="132">static frontend</text>
+  <rect class="b" x="400" y="80" width="150" height="70" rx="10"/>
+  <text class="t" x="475" y="112">nginx</text><text class="s" x="475" y="132">HTTPS, rate limit</text>
+  <rect class="b" x="595" y="80" width="120" height="70" rx="10"/>
+  <text class="t" x="655" y="112">FastAPI</text><text class="s" x="655" y="132">read-only API</text>
+  <rect class="b" x="740" y="80" width="100" height="70" rx="10"/>
+  <text class="t" x="790" y="112">lessons</text><text class="s" x="790" y="132">JSON file</text>
+  <path class="e" d="M160 115H203"/><path class="e" d="M355 115H398"/><path class="e" d="M550 115H593"/><path class="e" d="M715 115H738"/>
+  <text class="l" x="182" y="70">page</text>
+  <text class="l" x="378" y="70">/api rewrite</text>
+  <text class="l" x="572" y="70">proxy</text>
+  <text class="l" x="430" y="200">Oracle Cloud Ubuntu server: nginx, FastAPI and the lessons file</text>
+  <path d="M390 180H850" stroke="#c9bfa5" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="l" x="20" y="200" style="text-anchor:start">progress saved in local storage</text>
+</svg>

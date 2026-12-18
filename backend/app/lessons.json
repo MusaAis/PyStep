@@ -1,0 +1,262 @@
+[
+ {
+  "id": "print",
+  "emoji": "👋",
+  "title": "Say Hello: print()",
+  "story": "A computer is like a very obedient parrot. If you tell it what to say, it says exactly that. In Python the word for “say it out loud” is print.",
+  "code": "print(\"Hello, world!\")\nprint(\"I am learning Python!\")",
+  "output": "Hello, world!\nI am learning Python!",
+  "remember": "print( ) = the parrot talks. Words go inside quotes: “like this”.",
+  "challenge": "Change the words to your own name. What will it print?",
+  "quiz": {
+   "question": "Which line makes Python say Hi?",
+   "options": [
+    "print(\"Hi\")",
+    "say Hi",
+    "print(Hi"
+   ],
+   "answer": 0,
+   "success": "Right! print, round brackets, and quotes around the words."
+  }
+ },
+ {
+  "id": "variables",
+  "emoji": "📦",
+  "title": "Variables: Labeled Boxes",
+  "story": "Imagine a box with a name sticker on it. You put something inside. A variable is that box: the sticker is the name and the thing inside is the value.",
+  "code": "name = \"Sam\"\nage = 10\nprint(name)\nprint(age)",
+  "output": "Sam\n10",
+  "remember": "One = means “put it in the box”. It does not mean “equals” like in maths.",
+  "challenge": "Make a box called pet and put your favorite animal in it. Then print it.",
+  "quiz": {
+   "question": "What does score = 5 do?",
+   "options": [
+    "Puts 5 into a box named score",
+    "Prints 5",
+    "Deletes score"
+   ],
+   "answer": 0,
+   "success": "Yes! The box is named score and it holds 5."
+  }
+ },
+ {
+  "id": "math",
+  "emoji": "🔢",
+  "title": "Numbers and Math",
+  "story": "Python is a super calculator. Plus is +, minus is -, times is *, and divided by is /.",
+  "code": "print(2 + 3)\nprint(10 - 4)\nprint(3 * 4)\nprint(8 / 2)",
+  "output": "5\n6\n12\n4.0",
+  "remember": "Times is a star *, not an x. Numbers never need quotes.",
+  "challenge": "How many legs do 7 spiders have? Write 7 * 8 and print it.",
+  "quiz": {
+   "question": "What does print(6 * 2) show?",
+   "options": [
+    "12",
+    "8",
+    "62"
+   ],
+   "answer": 0,
+   "success": "Yes! * means times, so 6 times 2 is 12."
+  }
+ },
+ {
+  "id": "strings",
+  "emoji": "🔤",
+  "title": "Strings: Words and Letters",
+  "story": "A piece of text is called a string, like beads on a string. Strings always wear quotes. You can glue them together with + .",
+  "code": "first = \"Ice\"\nsecond = \"cream\"\nprint(first + second)\nprint(\"ha\" * 3)",
+  "output": "Icecream\nhahaha",
+  "remember": "“Quotes” mean text. No quotes means a number or a box name.",
+  "challenge": "Glue your first name and last name together. Add a space inside quotes: \" \".",
+  "quiz": {
+   "question": "What does print(\"5\" + \"5\") show?",
+   "options": [
+    "55",
+    "10",
+    "Error"
+   ],
+   "answer": 0,
+   "success": "Yes! In quotes, 5 is just a symbol like a letter, so they glue together: 55."
+  }
+ },
+ {
+  "id": "input",
+  "emoji": "🎤",
+  "title": "Asking Questions: input()",
+  "story": "Python can ask you something and wait for your answer. The answer goes into a box, a variable!",
+  "code": "name = input(\"What is your name? \")\nprint(\"Nice to meet you, \" + name)",
+  "output": "What is your name? Maya   (you type Maya)\nNice to meet you, Maya",
+  "remember": "input() = the computer listens. Always catch the answer in a box.",
+  "challenge": "Ask for a favorite color and print: I like it too!",
+  "quiz": {
+   "question": "What does input() do?",
+   "options": [
+    "Waits for the user to type",
+    "Prints a number",
+    "Makes a loop"
+   ],
+   "answer": 0,
+   "success": "Right! It pauses and listens."
+  }
+ },
+ {
+  "id": "if-else",
+  "emoji": "🚦",
+  "title": "Choices: if and else",
+  "story": "Think of a traffic light. IF it is green, go. ELSE, stop. Python can pick between two paths.",
+  "code": "weather = \"rain\"\nif weather == \"rain\":\n    print(\"Take an umbrella\")\nelse:\n    print(\"Wear sunglasses\")",
+  "output": "Take an umbrella",
+  "remember": "Two equal signs == ask a question: “are these the same?” Don’t forget the colon : and the 4 spaces!",
+  "challenge": "Change weather to \"sun\". Which line prints now?",
+  "quiz": {
+   "question": "In an if line, what asks “are they the same?”",
+   "options": [
+    "==",
+    "=",
+    "++"
+   ],
+   "answer": 0,
+   "success": "Yes! One = fills a box, two == compare."
+  }
+ },
+ {
+  "id": "lists",
+  "emoji": "🎒",
+  "title": "Lists: A Backpack of Things",
+  "story": "A list is a backpack. It holds many things in order, inside square brackets. Counting starts at 0, like a robot counting.",
+  "code": "fruits = [\"apple\", \"banana\", \"mango\"]\nprint(fruits[0])\nfruits.append(\"kiwi\")\nprint(len(fruits))",
+  "output": "apple\n4",
+  "remember": "First item = number 0. append adds to the end. len counts them.",
+  "challenge": "Make a list of 3 friends. Print the second one (hint: number 1).",
+  "quiz": {
+   "question": "With [\"a\",\"b\",\"c\"], what is item number 0?",
+   "options": [
+    "\"a\"",
+    "\"b\"",
+    "\"c\""
+   ],
+   "answer": 0,
+   "success": "Yes! The first item is always number 0."
+  }
+ },
+ {
+  "id": "dictionaries",
+  "emoji": "📒",
+  "title": "Dictionaries: Look Things Up",
+  "story": "A dictionary is like the contacts list on your phone. You look up a name (the key) and get the number (the value). Python dictionaries work the same way, inside curly brackets.",
+  "code": "person = {\"name\": \"Sam\", \"age\": 20}\nprint(person[\"name\"])\nperson[\"city\"] = \"Paris\"\nprint(person)",
+  "output": "Sam\n{'name': 'Sam', 'age': 20, 'city': 'Paris'}",
+  "remember": "Dictionary = key → value, in { }. Look up with dict[key]. Add or change with dict[key] = value.",
+  "challenge": "Make a dictionary for a book with a title and an author. Print the title.",
+  "quiz": {
+   "question": "With person = {\"name\": \"Sam\"}, what does person[\"name\"] give?",
+   "options": [
+    "Sam",
+    "name",
+    "person"
+   ],
+   "answer": 0,
+   "success": "Yes! The key goes in the square brackets and you get its value back."
+  }
+ },
+ {
+  "id": "loops",
+  "emoji": "🔁",
+  "title": "Loops: Do It Again!",
+  "story": "Brushing teeth: brush, brush, brush. You don’t write a new rule for each stroke. A loop repeats for you.",
+  "code": "for i in range(3):\n    print(\"Jump!\")\n\nfor f in [\"apple\", \"kiwi\"]:\n    print(\"I eat\", f)",
+  "output": "Jump!\nJump!\nJump!\nI eat apple\nI eat kiwi",
+  "remember": "for = “repeat for each”. range(3) = 3 times (0, 1, 2).",
+  "challenge": "Make Python print Hooray! 5 times.",
+  "quiz": {
+   "question": "How many times does range(4) repeat?",
+   "options": [
+    "4",
+    "3",
+    "5"
+   ],
+   "answer": 0,
+   "success": "Yes! range(4) repeats 4 times."
+  }
+ },
+ {
+  "id": "while",
+  "emoji": "🍲",
+  "title": "While Loops: Keep Going Until…",
+  "story": "Stirring soup: WHILE the soup is not hot, keep stirring. A while loop repeats as long as a question stays True, and stops the moment it becomes False.",
+  "code": "count = 3\nwhile count > 0:\n    print(count)\n    count = count - 1\nprint(\"Go!\")",
+  "output": "3\n2\n1\nGo!",
+  "remember": "while = keep going as long as the question is True. Change something inside the loop, or it never stops (press Ctrl+C to stop it).",
+  "challenge": "Change the start to 5. Then make it count down by 2.",
+  "quiz": {
+   "question": "What happens if you forget count = count - 1?",
+   "options": [
+    "The loop runs forever",
+    "It prints Go! once",
+    "It stops by itself"
+   ],
+   "answer": 0,
+   "success": "Yes! Nothing ever changes, so count > 0 stays True forever."
+  }
+ },
+ {
+  "id": "functions",
+  "emoji": "🧙",
+  "title": "Functions: Your Own Magic Spell",
+  "story": "A function is a spell you invent. You write the steps once, give it a name, and cast it whenever you like by saying its name.",
+  "code": "def cheer(name):\n    print(\"Go\", name, \"go!\")\n\ncheer(\"Ali\")\ncheer(\"Zoe\")",
+  "output": "Go Ali go!\nGo Zoe go!",
+  "remember": "def = “define a spell”. Using the name with ( ) = casting it.",
+  "challenge": "Write a function called greet that prints Good morning plus a name.",
+  "quiz": {
+   "question": "Which word starts making a function?",
+   "options": [
+    "def",
+    "for",
+    "print"
+   ],
+   "answer": 0,
+   "success": "Yes! def teaches Python a new spell."
+  }
+ },
+ {
+  "id": "errors",
+  "emoji": "🛠️",
+  "title": "Errors: Don’t Panic",
+  "story": "An error is not a failure. It is Python telling you exactly where it got confused, like a friend saying “I don’t understand this line.” Read it calmly and you will usually find the fix in seconds.",
+  "code": "name = \"Sam\"\nprint(nme)",
+  "output": "Traceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    print(nme)\nNameError: name 'nme' is not defined. Did you mean: 'name'?",
+  "remember": "Read the LAST line first: it names the problem, and newer Python often suggests the fix. The line number above it tells you where. Here: a typo, nme instead of name.",
+  "challenge": "Break something on purpose (misspell print) and read the error message.",
+  "quiz": {
+   "question": "Which part of an error message should you read first?",
+   "options": [
+    "The last line",
+    "The first line",
+    "None of it"
+   ],
+   "answer": 0,
+   "success": "Yes! The last line tells you the kind of error and what went wrong."
+  }
+ },
+ {
+  "id": "project",
+  "emoji": "🏆",
+  "title": "Mini Project: Guess My Number",
+  "story": "Now mix everything: a variable, input, if/else and a loop. If you can read this program, you understand the basics of Python.",
+  "code": "secret = 7\nfor tries in range(3):\n    guess = int(input(\"Guess 1-10: \"))\n    if guess == secret:\n        print(\"You win!\")\n        break\n    else:\n        print(\"Try again\")",
+  "output": "Guess 1-10: 4\nTry again\nGuess 1-10: 7\nYou win!",
+  "remember": "int( ) turns typed text into a real number. break leaves the loop early.",
+  "challenge": "Change the secret number and give the player 5 tries.",
+  "quiz": {
+   "question": "Why do we write int(input(...))?",
+   "options": [
+    "To turn the typed text into a number",
+    "To print louder",
+    "To end the program"
+   ],
+   "answer": 0,
+   "success": "Yes! input gives text, and int makes it a number so == can compare."
+  }
+ }
+]
