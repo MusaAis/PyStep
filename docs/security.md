@@ -23,7 +23,7 @@
 | Learner code can run in a loop forever. | The worker is stopped after 5 seconds and restarted. The page keeps working. |
 | Lesson checks, hints and solutions are part of the lesson data and a learner can read them. | The checks are a study aid. They award a badge and nothing else. |
 | The Python runtime loads from a third-party CDN. | The version is pinned. Pyodide lives in the learner's browser sandbox and cannot reach the server. |
-| Progress lives in one browser's local storage and disappears when the learner clears site data. | No accounts exist, so no personal data is stored. |
+| Progress lives in one browser's local storage and disappears when the learner clears site data. | No accounts exist, so no personal data is stored. The learner can save a progress file and load it again. A loaded file is checked and can only add lessons. |
 | One server answers all requests. | systemd restarts the service. The lessons file is also in the Git repository. |
 | The server public address can change if the instance is stopped. | A reserved public address in the cloud console keeps it fixed. |
 | The DuckDNS name depends on a free third-party service. | The name can move to any domain by changing `server_name` and `vercel.json`. |

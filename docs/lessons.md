@@ -79,6 +79,10 @@ The editor runs Python in the learner's own browser with Pyodide, inside a Web W
 
 `frontend/highlight.js` cuts code into keywords, built-in functions, strings, numbers and comments. The editor draws the colors in a `pre` behind a textarea with see-through text, so typing, selecting and the phone keyboard work as in a plain textarea. If the file does not load, the editor falls back to a plain textarea.
 
+## Progress file
+
+The home page can save progress as `pystep-progress.json` and load it again (`frontend/progress.js`). The file holds finished lessons, coding badges and the review streak. Loading checks every value, ignores lessons that do not exist, and only adds to what is already saved.
+
 ## Daily review
 
 The Review button on the home page asks three random questions from lessons the learner has finished. Finishing a review on consecutive days builds a streak, saved in the browser.

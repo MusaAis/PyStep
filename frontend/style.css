@@ -61,3 +61,4 @@ button.b.alt{background:transparent;color:var(--ink);border:2px solid var(--line
 .cw>pre.hl{position:absolute;top:0;right:0;bottom:0;left:0;margin:0;border:2px solid transparent;border-radius:12px;padding:12px 14px;overflow:hidden;pointer-events:none;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4;white-space:pre;background:var(--code);color:var(--code-ink)}
 .cw.hl-on>.code-in{position:relative;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--code-ink)}
 .tk-kw{color:#c4a7ff}.tk-fn{color:#8ecbff}.tk-str{color:#ffd48a}.tk-num{color:#8ee6c8}.tk-cm{color:#a79fc0}
+.small{font-size:.9rem;color:var(--mute);min-height:1.4em}

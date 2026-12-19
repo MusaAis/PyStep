@@ -310,6 +310,38 @@
     };
     row.appendChild(rs);
     app.appendChild(row);
+
+    var keep = h("div", "row");
+    var sv = h("button", "b alt", "💾 Save my progress");
+    sv.onclick = function () {
+      var blob = new Blob([Progress.toFile(progress, lessons.map(function (l) { return l.id; }))], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "pystep-progress.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      note.textContent = "Saved. Keep the file safe. Load it on another device to continue.";
+    };
+    var ld = h("button", "b alt", "📂 Load progress");
+    var pick = h("input"); pick.type = "file"; pick.accept = ".json,application/json"; pick.hidden = true;
+    pick.setAttribute("aria-label", "Choose a PyStep progress file");
+    ld.onclick = function () { pick.click(); };
+    pick.onchange = function () {
+      var f = pick.files && pick.files[0]; if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        var r = Progress.parse(String(fr.result), lessons.map(function (l) { return l.id; }));
+        if (!r.ok) { note.textContent = r.why; return; }
+        var added = Progress.merge(progress, r.data); save(); home();
+        var n2 = app.querySelector(".keepnote");
+        if (n2) n2.textContent = added ? "Loaded. " + added + (added === 1 ? " lesson was" : " lessons were") + " added." : "Loaded. Nothing new was in the file.";
+      };
+      fr.onerror = function () { note.textContent = "The file could not be read."; };
+      fr.readAsText(f);
+      pick.value = "";
+    };
+    keep.appendChild(sv); keep.appendChild(ld); keep.appendChild(pick);
+    var note = h("p", "keepnote small"); note.setAttribute("role", "status");
+    app.appendChild(keep); app.appendChild(note);
   }
 
   function playground() {
