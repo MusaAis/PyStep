@@ -84,7 +84,7 @@ Details: [docs/index.md](docs/index.md)
    Open `http://127.0.0.1:8000` and see 17 lesson tiles.
 
 2. Run the checks: `.venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest -q`.
-   See `31 passed`.
+   Every test passes.
 3. Run `python3 ../scripts/verify_lessons.py` from `backend/`. See `17 of 17 lesson examples match`.
 
 ## Security model
