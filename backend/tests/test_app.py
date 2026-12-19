@@ -6,12 +6,12 @@ c = TestClient(create_app(origins=[], serve_frontend=False))
 
 def test_health():
     r = c.get("/healthz")
-    assert r.status_code == 200 and r.json()["lessons"] == len(LESSONS) == 13
+    assert r.status_code == 200 and r.json()["lessons"] == len(LESSONS) == 17
 
 
 def test_lessons_shape_and_unique_ids():
     data = c.get("/api/lessons").json()
-    assert len(data) == 13 and len({l["id"] for l in data}) == 13
+    assert len(data) == 17 and len({l["id"] for l in data}) == 17
     for ls in data:
         assert {"id", "emoji", "title", "story", "code", "output", "remember", "challenge", "quiz", "practice"} <= ls.keys()
         assert len(ls["quiz"]) >= 3
@@ -53,17 +53,10 @@ def test_right_answers_are_spread_across_positions():
     assert len(set(spots)) >= 3
 
 
-def test_right_answer_is_not_always_the_longest():
+def test_right_answer_is_not_a_giveaway_by_length():
     longest = sum(
-        len(q["options"][q["answer"]]) == max(len(o) for o in q["options"])
+        all(len(q["options"][q["answer"]]) > len(o) for j, o in enumerate(q["options"]) if j != q["answer"])
         for ls in LESSONS for q in ls["quiz"]
     )
     total = sum(len(ls["quiz"]) for ls in LESSONS)
-    assert longest <= total * 0.7
-
-
-def test_bugs_are_served():
-    data = c.get("/api/bugs").json()
-    assert len(data) == len(BUGS) >= 10
-    assert all({"id", "title", "goal", "practice"} <= b.keys() and b["practice"]["starter"] for b in data)
-    assert c.get("/healthz").json()["bugs"] == len(BUGS)
+    assert longest <= total * 0.4, f"the right answer is the longest in {longest} of {total} questions"

@@ -232,5 +232,93 @@
     "0"
    ]
   ]
+ },
+ "files": {
+  "starter": "# 1. write three lines into shopping.txt\n# 2. open shopping.txt again and print every line\n",
+  "checks": [
+   {
+    "test": "uses('With') and calls('open')",
+    "tell": "Use with open(...) as f: to open the file."
+   },
+   {
+    "test": "'shopping.txt' in files and len(files['shopping.txt'].strip().splitlines()) == 3",
+    "tell": "Write exactly three lines into a file called shopping.txt. Put \\n at the end of each line."
+   },
+   {
+    "test": "lines == files['shopping.txt'].strip().splitlines()",
+    "tell": "Open shopping.txt again and print every line that is in it."
+   }
+  ],
+  "hint": "Inside with open(\"shopping.txt\", \"w\") as f: write three lines with f.write(\"milk\\n\"). Then open the file without \"w\" and use a for loop.",
+  "solution": "with open(\"shopping.txt\", \"w\") as f:\n    f.write(\"milk\\n\")\n    f.write(\"rice\\n\")\n    f.write(\"eggs\\n\")\n\nwith open(\"shopping.txt\") as f:\n    for line in f:\n        print(line.strip())\n"
+ },
+ "classes": {
+  "starter": "class Cat:\n    pass  # give Cat an __init__ that saves a name, and a meow method\n\n# make two cats and let each one meow\n",
+  "checks": [
+   {
+    "test": "uses('ClassDef') and callable(ns.get('Cat'))",
+    "tell": "Make a cookie cutter with class Cat:"
+   },
+   {
+    "test": "callable(getattr(ns['Cat']('Tom'), 'meow', None))",
+    "tell": "Give Cat a method called meow. Remember self in the brackets: def meow(self):"
+   },
+   {
+    "test": "'Tom' in capture(lambda n: ns['Cat'](n).meow(), 'Tom') and 'Zoe' in capture(lambda n: ns['Cat'](n).meow(), 'Zoe') and 'Tom' not in capture(lambda n: ns['Cat'](n).meow(), 'Zoe')",
+    "tell": "meow should print the name of that cat. Save the name in __init__ with self.name = name."
+   },
+   {
+    "test": "count('Assign') >= 2 and len(lines) >= 2",
+    "tell": "Make two cats and let each one meow: tom = Cat(\"Tom\") then tom.meow()."
+   }
+  ],
+  "hint": "Inside __init__(self, name) write self.name = name. Inside meow(self) print(self.name, \"says Meow!\").",
+  "solution": "class Cat:\n    def __init__(self, name):\n        self.name = name\n\n    def meow(self):\n        print(self.name, \"says Meow!\")\n\ntom = Cat(\"Tom\")\nzoe = Cat(\"Zoe\")\ntom.meow()\nzoe.meow()\n"
+ },
+ "modules": {
+  "starter": "# roll a dice: pick a random whole number from 1 to 6 and print it\n",
+  "checks": [
+   {
+    "test": "uses('Import')",
+    "tell": "Start with import random to borrow the toolbox."
+   },
+   {
+    "test": "calls('randint')",
+    "tell": "Use random.randint(1, 6) to roll the dice."
+   },
+   {
+    "test": "out.strip().isdigit() and 1 <= int(out.strip()) <= 6",
+    "tell": "Print one whole number from 1 to 6."
+   }
+  ],
+  "hint": "Write import random, then roll = random.randint(1, 6), then print(roll).",
+  "solution": "import random\n\nroll = random.randint(1, 6)\nprint(roll)\n"
+ },
+ "contacts": {
+  "starter": "contacts = {\"Ali\": \"0801\", \"Zoe\": \"0802\"}\n\ndef find(name):\n    pass  # print the phone number, or Not found\n\nfind(\"Ali\")\nfind(\"Bob\")\n",
+  "checks": [
+   {
+    "test": "uses('FunctionDef') and callable(ns.get('find'))",
+    "tell": "Keep the function called find."
+   },
+   {
+    "test": "uses('If')",
+    "tell": "Use if to check whether the name is in contacts."
+   },
+   {
+    "test": "capture(ns['find'], 'Zoe').strip() == '0802'",
+    "tell": "find(\"Zoe\") should print Zoe's number, 0802."
+   },
+   {
+    "test": "capture(ns['find'], 'Bob').strip() == 'Not found'",
+    "tell": "find should print Not found when the name is missing."
+   },
+   {
+    "test": "'0801' in out and 'Not found' in out",
+    "tell": "Call find(\"Ali\") and find(\"Bob\") at the bottom."
+   }
+  ],
+  "hint": "Inside find: if name in contacts: print(contacts[name]) else: print(\"Not found\").",
+  "solution": "contacts = {\"Ali\": \"0801\", \"Zoe\": \"0802\"}\n\ndef find(name):\n    if name in contacts:\n        print(contacts[name])\n    else:\n        print(\"Not found\")\n\nfind(\"Ali\")\nfind(\"Bob\")\n"
  }
 }

@@ -41,6 +41,10 @@ Details: [docs/lessons.md](docs/lessons.md)
 | 11 | Functions | a spell you invent and cast by name |
 | 12 | Errors | a friend saying which line confuses them |
 | 13 | Mini project | a number-guessing game that combines the basics |
+| 14 | Files | a notebook you keep on a shelf |
+| 15 | Classes | a cookie cutter |
+| 16 | Modules | a borrowed toolbox |
+| 17 | Mini project 2 | a contact book built from a dictionary, functions and a loop |
 
 ## How it works
 
@@ -77,11 +81,11 @@ Details: [docs/index.md](docs/index.md)
    SERVE_FRONTEND=1 .venv/bin/uvicorn app.main:app
    ```
 
-   Open `http://127.0.0.1:8000` and see 13 lesson tiles.
+   Open `http://127.0.0.1:8000` and see 17 lesson tiles.
 
 2. Run the checks: `.venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest -q`.
    See `31 passed`.
-3. Run `python3 ../scripts/verify_lessons.py` from `backend/`. See `13 of 13 lesson examples match`.
+3. Run `python3 ../scripts/verify_lessons.py` from `backend/`. See `17 of 17 lesson examples match`.
 
 ## Security model
 

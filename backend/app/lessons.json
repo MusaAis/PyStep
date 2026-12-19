@@ -544,5 +544,173 @@
     "success": "Right! The loop runs 3 times, so there are 3 guesses."
    }
   ]
+ },
+ {
+  "id": "files",
+  "emoji": "📒",
+  "title": "Files: A Notebook You Keep",
+  "story": "A file is a notebook on a shelf. Python can open it, write lines in it, close it, and open it again later to read the lines back. Python writes with \"w\" and reads with no letter at all.",
+  "code": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"Buy bread\\n\")\n    f.write(\"Call Ali\\n\")\n\nwith open(\"notes.txt\") as f:\n    for line in f:\n        print(line.strip())",
+  "output": "Buy bread\nCall Ali",
+  "remember": "open(name, \"w\") starts a new file to write in. open(name) reads one. with closes the file for you. \\n means start a new line.",
+  "challenge": "Write three lines of your own into shopping.txt, then open it again and print every line.",
+  "quiz": [
+   {
+    "question": "What does open(\"notes.txt\", \"w\") do?",
+    "options": [
+     "Opens it for reading only",
+     "Deletes the Python program",
+     "Opens a file to write in, starting empty"
+    ],
+    "answer": 2,
+    "success": "Yes! The letter w means write. An old file with that name starts empty."
+   },
+   {
+    "question": "Why do we write with open(...) as f:?",
+    "options": [
+     "The file is closed for us when the block ends",
+     "It makes the file bigger and saves it in the cloud",
+     "It prints the file on the screen"
+    ],
+    "answer": 0,
+    "success": "Right! with tidies up so the notebook is shut properly."
+   },
+   {
+    "question": "What does line.strip() do in the lesson code?",
+    "options": [
+     "Deletes each line from the file after printing it",
+     "Removes the new line at the end of each line",
+     "Turns the line into a number"
+    ],
+    "answer": 1,
+    "success": "Yes! Without strip, print adds an extra blank line after each one."
+   }
+  ]
+ },
+ {
+  "id": "classes",
+  "emoji": "🍪",
+  "title": "Classes: A Cookie Cutter",
+  "story": "A class is a cookie cutter. Each cookie you press out is an object. Every cookie has the same shape, but each can have its own name. The cutter says what a cookie can do. Each cookie does it for itself.",
+  "code": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def bark(self):\n        print(self.name, \"says Woof!\")\n\nrex = Dog(\"Rex\")\nmia = Dog(\"Mia\")\nrex.bark()\nmia.bark()",
+  "output": "Rex says Woof!\nMia says Woof!",
+  "remember": "class = the cookie cutter. Dog(\"Rex\") presses out one cookie (an object). __init__ sets it up, and self means this one.",
+  "challenge": "Make a Cat class with a name and a meow method. Make two cats and let each one meow.",
+  "quiz": [
+   {
+    "question": "In a class, what is __init__ for?",
+    "options": [
+     "Deleting an object",
+     "Setting up each new object when it is made",
+     "Printing the name of the class every time it runs"
+    ],
+    "answer": 1,
+    "success": "Yes! It runs once for every object you create."
+   },
+   {
+    "question": "In rex = Dog(\"Rex\"), what is rex?",
+    "options": [
+     "A new class",
+     "A function called Dog that returns the word Rex",
+     "An object made from the Dog class"
+    ],
+    "answer": 2,
+    "success": "Right! Dog is the cutter, and rex is one cookie."
+   },
+   {
+    "question": "What does self mean inside a method?",
+    "options": [
+     "This object, the one the method is called on",
+     "The class itself",
+     "The word self printed on the screen"
+    ],
+    "answer": 0,
+    "success": "Yes! In rex.bark(), self is rex."
+   }
+  ]
+ },
+ {
+  "id": "modules",
+  "emoji": "🧰",
+  "title": "Modules: Borrow a Toolbox",
+  "story": "Python comes with toolboxes full of ready-made tools. A toolbox is called a module. You do not build a calculator for square roots. You import the math toolbox and borrow its tool.",
+  "code": "import math\nfrom math import sqrt\n\nprint(math.pi)\nprint(sqrt(16))\nprint(math.floor(7.8))",
+  "output": "3.141592653589793\n4.0\n7",
+  "remember": "import name = borrow a toolbox. math.sqrt(16) uses a tool from it. from math import sqrt lets you write just sqrt(16).",
+  "challenge": "Use the random toolbox to roll a dice: print one whole number from 1 to 6.",
+  "quiz": [
+   {
+    "question": "What does import math do?",
+    "options": [
+     "Lets your program use the tools in the math module",
+     "Prints a maths question for you to answer on the screen",
+     "Deletes the math folder"
+    ],
+    "answer": 0,
+    "success": "Yes! The tools wait inside the module until you import it."
+   },
+   {
+    "question": "Which line gives the square root of 16 with the math module?",
+    "options": [
+     "sqrt.math(16)",
+     "math.sqrt(16)",
+     "math(sqrt, 16)"
+    ],
+    "answer": 1,
+    "success": "Right! The module name, a dot, then the tool."
+   },
+   {
+    "question": "What does from math import sqrt let you do?",
+    "options": [
+     "Use every tool in Python",
+     "Write math twice",
+     "Write sqrt(16) without math. in front"
+    ],
+    "answer": 2,
+    "success": "Yes! It brings that one tool into your program by its own name."
+   }
+  ]
+ },
+ {
+  "id": "contacts",
+  "emoji": "📇",
+  "title": "Mini Project 2: Contact Book",
+  "story": "A contact book needs a place to keep names and numbers (a dictionary), jobs with names (functions) and a way to show everything (a loop). Put them together and you have a real little app.",
+  "code": "contacts = {}\n\ndef add(name, phone):\n    contacts[name] = phone\n    print(\"Saved\", name)\n\ndef show():\n    for name in contacts:\n        print(name, \"->\", contacts[name])\n\nadd(\"Ali\", \"0801\")\nadd(\"Zoe\", \"0802\")\nshow()",
+  "output": "Saved Ali\nSaved Zoe\nAli -> 0801\nZoe -> 0802",
+  "remember": "A dictionary keeps the data, functions give each job a name, and a for loop shows everything.",
+  "challenge": "Add a find(name) function that prints the phone number, or Not found when the name is missing.",
+  "quiz": [
+   {
+    "question": "Why keep contacts in a dictionary?",
+    "options": [
+     "Dictionaries print faster",
+     "Lists cannot hold text",
+     "Each name is a key that finds its phone number"
+    ],
+    "answer": 2,
+    "success": "Yes! Look up the name and get the number."
+   },
+   {
+    "question": "What does contacts[name] = phone do inside add?",
+    "options": [
+     "Saves or updates that name in the dictionary",
+     "Prints the phone number and then clears the screen",
+     "Deletes the name"
+    ],
+    "answer": 0,
+    "success": "Right! It puts a new key and value in, or replaces an old value."
+   },
+   {
+    "question": "What does for name in contacts go through?",
+    "options": [
+     "Only the first name",
+     "Every name (key) in the dictionary",
+     "Only the phone numbers, never the names themselves"
+    ],
+    "answer": 1,
+    "success": "Yes! Looping over a dictionary gives you its keys."
+   }
+  ]
  }
 ]
