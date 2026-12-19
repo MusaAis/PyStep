@@ -244,6 +244,30 @@
     return box;
   }
 
+  // Every page has an address like #/lesson/loops, so refresh, back and shared links work.
+  var current = null;
+  function go(path) {
+    current = path;
+    if (location.hash !== "#" + path) {
+      try { location.hash = path; } catch (e) {}
+    }
+    render(path);
+  }
+  function render(path) {
+    var m = /^\/lesson\/([\w-]+)$/.exec(path);
+    if (m) {
+      for (var i = 0; i < lessons.length; i++) if (lessons[i].id === m[1]) return lesson(i);
+      return home();
+    }
+    if (path === "/playground") return playground();
+    if (path === "/review") return review();
+    home();
+  }
+  window.addEventListener("hashchange", function () {
+    var path = location.hash.replace(/^#/, "") || "/";
+    if (lessons.length && path !== current) { current = path; render(path); }
+  });
+
   function home() {
     clear();
     var n = Object.keys(progress.done).length;
@@ -263,17 +287,17 @@
       b.appendChild(h("b", null, (i + 1) + ". " + ls.title));
       b.appendChild(document.createElement("br"));
       b.appendChild(h("small", null, (done ? "⭐ Done" : "Not yet") + (progress.coded[ls.id] ? " · 💻 Coded" : "")));
-      b.onclick = function () { lesson(i); };
+      b.onclick = function () { go("/lesson/" + ls.id); };
       map.appendChild(b);
     });
     app.appendChild(map);
     var row = h("div", "row");
     var rv = h("button", "b", progress.review.last === dayKey(0) ? "🔁 Review again" : "🔁 Daily review");
-    rv.onclick = review; row.appendChild(rv);
-    var pg = h("button", "b", "🧪 Playground"); pg.onclick = playground; row.appendChild(pg);
+    rv.onclick = function () { go("/review"); }; row.appendChild(rv);
+    var pg = h("button", "b", "🧪 Playground"); pg.onclick = function () { go("/playground"); }; row.appendChild(pg);
     var rs = h("button", "b alt", "Start over");
     rs.onclick = function () {
-      if (window.confirm("Erase all your stars and start over?")) { progress = { done: {}, coded: {}, drafts: {}, review: { last: "", streak: 0 } }; save(); home(); }
+      if (window.confirm("Erase all your stars and start over?")) { progress = { done: {}, coded: {}, drafts: {}, review: { last: "", streak: 0 } }; save(); go("/"); }
     };
     row.appendChild(rs);
     app.appendChild(row);
@@ -281,7 +305,7 @@
 
   function playground() {
     clear(); window.scrollTo(0, 0);
-    var bk = h("button", "b alt", "← All lessons"); bk.onclick = home; app.appendChild(bk);
+    var bk = h("button", "b alt", "← All lessons"); bk.onclick = function () { go("/"); }; app.appendChild(bk);
     var c = h("div", "card");
     c.appendChild(h("h2", null, "🧪 Playground"));
     c.appendChild(h("p", null, "Write any Python you like and press Run. When your program uses input(), it will ask you the question right here."));
@@ -292,7 +316,7 @@
   function lesson(i) {
     clear(); window.scrollTo(0, 0);
     var ls = lessons[i];
-    var bk = h("button", "b alt", "← All lessons"); bk.onclick = home; app.appendChild(bk);
+    var bk = h("button", "b alt", "← All lessons"); bk.onclick = function () { go("/"); }; app.appendChild(bk);
 
     var c1 = h("div", "card");
     c1.appendChild(h("h2", null, ls.emoji + " " + (i + 1) + ". " + ls.title));
@@ -324,7 +348,7 @@
         progress.done[ls.id] = 1; save();
         var last = i >= lessons.length - 1;
         var nb = h("button", "b next", last ? "Finish 🏆" : "Next lesson →");
-        nb.onclick = function () { last ? home() : lesson(i + 1); };
+        nb.onclick = function () { last ? go("/") : go("/lesson/" + lessons[i + 1].id); };
         area.appendChild(nb); nb.focus();
       }
     }));
@@ -333,7 +357,7 @@
 
   function review() {
     clear(); window.scrollTo(0, 0);
-    var bk = h("button", "b alt", "← All lessons"); bk.onclick = home; app.appendChild(bk);
+    var bk = h("button", "b alt", "← All lessons"); bk.onclick = function () { go("/"); }; app.appendChild(bk);
     var c = h("div", "card");
     c.appendChild(h("h2", null, "🔁 Daily review"));
     var pool = [];
@@ -349,7 +373,7 @@
         var r = progress.review, today = dayKey(0);
         if (r.last !== today) { r.streak = r.last === dayKey(-1) ? r.streak + 1 : 1; r.last = today; save(); }
         area.appendChild(h("p", "fb ok", "🔥 " + r.streak + (r.streak === 1 ? " day" : " days") + " in a row"));
-        var done = h("button", "b next", "Back to lessons"); done.onclick = home;
+        var done = h("button", "b next", "Back to lessons"); done.onclick = function () { go("/"); };
         area.appendChild(done); done.focus();
       }
     }));
@@ -358,7 +382,7 @@
 
   fetch(((window.PYSTEP_CONFIG && window.PYSTEP_CONFIG.apiBase) || "") + "/api/lessons")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) { lessons = d; home(); })
+    .then(function (d) { lessons = d; var p = location.hash.replace(/^#/, "") || "/"; current = p; render(p); })
     .catch(function () {
       app.textContent = "";
       app.appendChild(h("p", null, "The lessons could not load. Check your internet and refresh the page."));

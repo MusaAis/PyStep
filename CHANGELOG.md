@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Every page has an address (`#/lesson/loops`, `#/playground`, `#/review`), so refresh, back and shared links work.
 - Every lesson has three quiz questions, and the right answers sit in different positions.
 - Daily review page with three questions from finished lessons and a day streak.
 - Lesson checks can read the program's syntax tree (`uses`, `calls`, `count`, `consts`), so printing the expected text no longer passes a task about loops, functions or input.
