@@ -37,7 +37,7 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   let installing;
   listeners.install({ waitUntil: (p) => { installing = p; } });
   await installing;
-  check(store["pystep-1"] && store["pystep-1"].has("https://pystep.test/app.js") && store["pystep-1"].has("https://pystep.test/runner.py"), "install saves the page files");
+  check(store["pystep-2"] && store["pystep-2"].has("https://pystep.test/app.js") && store["pystep-2"].has("https://pystep.test/runner.py") && store["pystep-2"].has("https://pystep.test/highlight.js"), "install saves the page files");
 
   check((await ask("https://pystep.test/api/lessons")).ok, "the lessons come from the network when online");
   await flush();
@@ -62,6 +62,6 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   let activating;
   listeners.activate({ waitUntil: (p) => { activating = p; } });
   await activating;
-  check(!store["pystep-0"] && !!store["pystep-1"], "activate removes old saved files");
+  check(!store["pystep-0"] && !!store["pystep-2"], "activate removes old saved files");
   console.log(n + " checks passed");
 })();

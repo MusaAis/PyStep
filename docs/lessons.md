@@ -75,6 +75,10 @@ The editor runs Python in the learner's own browser with Pyodide, inside a Web W
 - A program that runs for more than 5 seconds is stopped and the worker restarts. A program that prints more than 20000 characters is stopped.
 - Error messages name the line and add a plain-English hint.
 
+## Code colors
+
+`frontend/highlight.js` cuts code into keywords, built-in functions, strings, numbers and comments. The editor draws the colors in a `pre` behind a textarea with see-through text, so typing, selecting and the phone keyboard work as in a plain textarea. If the file does not load, the editor falls back to a plain textarea.
+
 ## Daily review
 
 The Review button on the home page asks three random questions from lessons the learner has finished. Finishing a review on consecutive days builds a streak, saved in the browser.

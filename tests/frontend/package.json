@@ -2,7 +2,7 @@
   "name": "pystep-frontend-tests",
   "private": true,
   "scripts": {
-    "test": "node quiz.test.js && node route.test.js && node pyrun.test.js && node sw.test.js && node editor.test.js"
+    "test": "node quiz.test.js && node route.test.js && node pyrun.test.js && node sw.test.js && node highlight.test.js && node editor.test.js"
   },
   "devDependencies": {
     "jsdom": "^26.0.0"

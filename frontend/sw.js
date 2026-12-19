@@ -1,8 +1,8 @@
 "use strict";
 // Service worker: after the first visit the lessons and Python keep working without a connection.
 // Change VERSION when a file in SHELL changes, so learners get the new files.
-var VERSION = "pystep-1";
-var SHELL = ["/", "/style.css", "/config.js", "/pyrun.js", "/app.js", "/runner.js", "/runner.py"];
+var VERSION = "pystep-2";
+var SHELL = ["/", "/style.css", "/config.js", "/pyrun.js", "/highlight.js", "/app.js", "/runner.js", "/runner.py"];
 var PYTHON_HOST = "https://cdn.jsdelivr.net";
 
 self.addEventListener("install", function (e) {

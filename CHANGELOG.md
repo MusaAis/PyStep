@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Syntax colors in every code editor and in shown answers.
 - Offline use: a service worker saves the page, the lessons and Python after the first visit.
 - Python starts loading in the background (not on data saver or very slow connections), retries three times, and recovers after a failed start instead of leaving Run stuck.
 - Every page has an address (`#/lesson/loops`, `#/playground`, `#/review`), so refresh, back and shared links work.

@@ -48,12 +48,19 @@
     ["autocapitalize", "autocorrect", "autocomplete"].forEach(function (a) { ta.setAttribute(a, "off"); });
     ta.setAttribute("wrap", "off");
     ta.setAttribute("aria-label", o.label || "Python code editor");
-    box.appendChild(ta);
+    var wrap = h("div", "cw"), hl = null;
+    if (window.Highlight) {  // colors sit behind the see-through textarea
+      hl = h("pre", "hl"); hl.setAttribute("aria-hidden", "true");
+      wrap.classList.add("hl-on"); wrap.appendChild(hl);
+    }
+    wrap.appendChild(ta); box.appendChild(wrap);
 
     var inputs = [], busy = false, runId = 0, fails = 0, escaped = false, draftTimer = null;
     function fit() {
       ta.rows = Math.max(3, Math.min(18, ta.value.split("\n").length + 1));
+      if (hl) { hl.textContent = ""; Highlight.render(hl, ta.value + "\n "); }
     }
+    if (hl) ta.addEventListener("scroll", function () { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; });
     function insert(text) {
       ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end");
       ta.dispatchEvent(new Event("input"));
@@ -177,7 +184,9 @@
       ansB.onclick = function () {
         help.hidden = false; help.textContent = "";
         help.appendChild(h("div", "label", "One possible answer"));
-        help.appendChild(h("pre", null, p.solution));
+        var sol = h("pre");
+        if (window.Highlight) Highlight.render(sol, p.solution); else sol.textContent = p.solution;
+        help.appendChild(sol);
       };
     }
     return box;
