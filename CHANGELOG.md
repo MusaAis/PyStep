@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every lesson has three quiz questions, and the right answers sit in different positions.
+- Daily review page with three questions from finished lessons and a day streak.
 - Lesson checks can read the program's syntax tree (`uses`, `calls`, `count`, `consts`), so printing the expected text no longer passes a task about loops, functions or input.
 - Tests that print each solution's output without using the idea and require a fail.
 - `.gitignore` skips zip archives.

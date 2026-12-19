@@ -14,7 +14,9 @@ def test_lessons_shape_and_unique_ids():
     assert len(data) == 13 and len({l["id"] for l in data}) == 13
     for ls in data:
         assert {"id", "emoji", "title", "story", "code", "output", "remember", "challenge", "quiz", "practice"} <= ls.keys()
-        assert 0 <= ls["quiz"]["answer"] < len(ls["quiz"]["options"])
+        assert len(ls["quiz"]) >= 3
+        for q in ls["quiz"]:
+            assert 0 <= q["answer"] < len(q["options"]) and len(set(q["options"])) == len(q["options"])
 
 
 def test_no_cors_by_default_and_no_docs():
@@ -42,3 +44,19 @@ def test_frontend_served_for_local_use():
     assert c3.get("/api/lessons").status_code == 200
     assert c3.get("/app.js").status_code == 200
     assert all(c3.get(f"/{f}").status_code == 200 for f in ("runner.py", "runner.js", "pyrun.js"))
+
+
+def test_right_answers_are_spread_across_positions():
+    spots = [q["answer"] for ls in LESSONS for q in ls["quiz"]]
+    for pos in set(spots):
+        assert spots.count(pos) <= len(spots) * 0.5, f"too many right answers at position {pos}"
+    assert len(set(spots)) >= 3
+
+
+def test_right_answer_is_not_always_the_longest():
+    longest = sum(
+        len(q["options"][q["answer"]]) == max(len(o) for o in q["options"])
+        for ls in LESSONS for q in ls["quiz"]
+    )
+    total = sum(len(ls["quiz"]) for ls in LESSONS)
+    assert longest <= total * 0.7

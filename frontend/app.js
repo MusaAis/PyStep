@@ -5,7 +5,7 @@
   var PLAYGROUND = "# Type any Python here, then press Run\nname = input(\"What is your name? \")\nprint(\"Hello,\", name)\n";
   var app = document.getElementById("app");
   var lessons = [];
-  var progress = { done: {}, coded: {}, drafts: {} };
+  var progress = { done: {}, coded: {}, drafts: {}, review: { last: "", streak: 0 } };
   var timer = null;
 
   try {
@@ -14,6 +14,7 @@
   } catch (e) {}
   progress.coded = progress.coded || {};
   progress.drafts = progress.drafts || {};
+  progress.review = progress.review || { last: "", streak: 0 };
   function save() { try { localStorage.setItem("pystep", JSON.stringify(progress)); } catch (e) {} }
 
   function h(tag, cls, text) {
@@ -26,6 +27,10 @@
     if (timer) { clearInterval(timer); timer = null; }
     if (window.PyRun) PyRun.stop();
     app.textContent = "";
+  }
+  function dayKey(offset) {
+    var d = new Date(); d.setDate(d.getDate() + (offset || 0));
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
   }
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
@@ -178,6 +183,67 @@
     return box;
   }
 
+  // Asks questions one after another. o: { cool (text shown during the cooldown), tip (element to pulse), onDone(area) }
+  function quizBox(list, o) {
+    var box = h("div"), cur = 0;
+    function show() {
+      box.textContent = "";
+      var q = list[cur], wrong = 0, won = false, buttons = [];
+      box.appendChild(h("div", "label", "Question " + (cur + 1) + " of " + list.length));
+      box.appendChild(h("p", null, q.question));
+      var opsBox = h("div"), fb = h("div", "fb"), nx = h("div", "row");
+      fb.setAttribute("role", "status"); fb.setAttribute("aria-live", "polite");
+      box.appendChild(opsBox); box.appendChild(fb); box.appendChild(nx);
+
+      function setDisabled(v) { buttons.forEach(function (b) { if (!b.classList.contains("tried")) b.disabled = v; }); }
+      function cooldown(secs) {
+        setDisabled(true);
+        if (o.tip) {
+          o.tip.classList.remove("pulse"); void o.tip.offsetWidth; o.tip.classList.add("pulse");
+          o.tip.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        var left = secs;
+        function tick() {
+          if (left <= 0) {
+            clearInterval(timer); timer = null;
+            fb.className = "fb bad"; fb.textContent = "Ready! Read each answer slowly, then pick again.";
+            setDisabled(false); return;
+          }
+          fb.className = "fb bad";
+          fb.textContent = "⏳ Not quite. " + o.cool + " Try again in " + left + "…";
+          left--;
+        }
+        tick(); timer = setInterval(tick, 1000);
+      }
+      shuffle(q.options.map(function (t, idx) { return { t: t, ok: idx === q.answer }; })).forEach(function (it) {
+        var b = h("button", "opt", it.t);
+        b.onclick = function () {
+          if (won || b.disabled) return;
+          if (it.ok) {
+            won = true;
+            buttons.forEach(function (x) { x.classList.remove("tried"); x.disabled = true; });
+            b.classList.add("right");
+            fb.className = "fb ok"; fb.textContent = "🎉 " + q.success;
+            if (cur < list.length - 1) {
+              var more = h("button", "b next", "Next question →");
+              more.onclick = function () { cur++; show(); };
+              nx.appendChild(more); more.focus();
+            } else {
+              o.onDone(nx);
+            }
+          } else {
+            b.classList.add("tried"); b.disabled = true;
+            cooldown(COOLDOWNS[Math.min(wrong, COOLDOWNS.length - 1)]);
+            wrong++;
+          }
+        };
+        buttons.push(b); opsBox.appendChild(b);
+      });
+    }
+    show();
+    return box;
+  }
+
   function home() {
     clear();
     var n = Object.keys(progress.done).length;
@@ -202,10 +268,12 @@
     });
     app.appendChild(map);
     var row = h("div", "row");
+    var rv = h("button", "b", progress.review.last === dayKey(0) ? "🔁 Review again" : "🔁 Daily review");
+    rv.onclick = review; row.appendChild(rv);
     var pg = h("button", "b", "🧪 Playground"); pg.onclick = playground; row.appendChild(pg);
     var rs = h("button", "b alt", "Start over");
     rs.onclick = function () {
-      if (window.confirm("Erase all your stars and start over?")) { progress = { done: {}, coded: {}, drafts: {} }; save(); home(); }
+      if (window.confirm("Erase all your stars and start over?")) { progress = { done: {}, coded: {}, drafts: {}, review: { last: "", streak: 0 } }; save(); home(); }
     };
     row.appendChild(rs);
     app.appendChild(row);
@@ -223,7 +291,7 @@
 
   function lesson(i) {
     clear(); window.scrollTo(0, 0);
-    var ls = lessons[i], q = ls.quiz;
+    var ls = lessons[i];
     var bk = h("button", "b alt", "← All lessons"); bk.onclick = home; app.appendChild(bk);
 
     var c1 = h("div", "card");
@@ -249,56 +317,43 @@
 
     var c2 = h("div", "card");
     c2.appendChild(h("h2", null, "Quiz time"));
-    c2.appendChild(h("p", null, q.question));
-    var opsBox = h("div"), fb = h("div", "fb"), nx = h("div", "row");
-    fb.setAttribute("role", "status"); fb.setAttribute("aria-live", "polite");
-    c2.appendChild(opsBox); c2.appendChild(fb); c2.appendChild(nx); app.appendChild(c2);
-
-    var items = shuffle(q.options.map(function (t, idx) { return { t: t, ok: idx === q.answer }; }));
-    var buttons = [], wrong = 0, won = false;
-
-    function setDisabled(v) { buttons.forEach(function (b) { if (!b.classList.contains("tried")) b.disabled = v; }); }
-
-    function cooldown(secs) {
-      setDisabled(true);
-      tip.classList.remove("pulse"); void tip.offsetWidth; tip.classList.add("pulse");
-      tip.scrollIntoView({ behavior: "smooth", block: "center" });
-      var left = secs;
-      function tick() {
-        if (left <= 0) {
-          clearInterval(timer); timer = null;
-          fb.className = "fb bad"; fb.textContent = "Ready! Read each answer slowly, then pick again.";
-          setDisabled(false); return;
-        }
-        fb.className = "fb bad";
-        fb.textContent = "⏳ Not quite. Read the Remember box and the story again, very carefully. Try again in " + left + "…";
-        left--;
+    c2.appendChild(quizBox(ls.quiz, {
+      tip: tip,
+      cool: "Read the Remember box and the story again, very carefully.",
+      onDone: function (area) {
+        progress.done[ls.id] = 1; save();
+        var last = i >= lessons.length - 1;
+        var nb = h("button", "b next", last ? "Finish 🏆" : "Next lesson →");
+        nb.onclick = function () { last ? home() : lesson(i + 1); };
+        area.appendChild(nb); nb.focus();
       }
-      tick(); timer = setInterval(tick, 1000);
-    }
+    }));
+    app.appendChild(c2);
+  }
 
-    items.forEach(function (it) {
-      var b = h("button", "opt", it.t);
-      b.onclick = function () {
-        if (won || b.disabled) return;
-        if (it.ok) {
-          won = true;
-          buttons.forEach(function (x) { x.classList.remove("tried"); x.disabled = true; });
-          b.classList.add("right");
-          fb.className = "fb ok"; fb.textContent = "🎉 " + q.success;
-          progress.done[ls.id] = 1; save();
-          var last = i >= lessons.length - 1;
-          var nb = h("button", "b next", last ? "Finish 🏆" : "Next lesson →");
-          nb.onclick = function () { last ? home() : lesson(i + 1); };
-          nx.appendChild(nb); nb.focus();
-        } else {
-          b.classList.add("tried"); b.disabled = true;
-          cooldown(COOLDOWNS[Math.min(wrong, COOLDOWNS.length - 1)]);
-          wrong++;
-        }
-      };
-      buttons.push(b); opsBox.appendChild(b);
-    });
+  function review() {
+    clear(); window.scrollTo(0, 0);
+    var bk = h("button", "b alt", "← All lessons"); bk.onclick = home; app.appendChild(bk);
+    var c = h("div", "card");
+    c.appendChild(h("h2", null, "🔁 Daily review"));
+    var pool = [];
+    lessons.forEach(function (ls) { if (progress.done[ls.id]) ls.quiz.forEach(function (q) { pool.push(q); }); });
+    if (!pool.length) {
+      c.appendChild(h("p", null, "Finish a lesson first. Then three questions from the lessons you have done will wait for you here every day."));
+      app.appendChild(c); return;
+    }
+    c.appendChild(h("p", null, "Three questions from lessons you already finished. A little practice every day makes it stick."));
+    c.appendChild(quizBox(shuffle(pool.slice()).slice(0, 3), {
+      cool: "Think about the answers again.",
+      onDone: function (area) {
+        var r = progress.review, today = dayKey(0);
+        if (r.last !== today) { r.streak = r.last === dayKey(-1) ? r.streak + 1 : 1; r.last = today; save(); }
+        area.appendChild(h("p", "fb ok", "🔥 " + r.streak + (r.streak === 1 ? " day" : " days") + " in a row"));
+        var done = h("button", "b next", "Back to lessons"); done.onclick = home;
+        area.appendChild(done); done.focus();
+      }
+    }));
+    app.appendChild(c);
   }
 
   fetch(((window.PYSTEP_CONFIG && window.PYSTEP_CONFIG.apiBase) || "") + "/api/lessons")

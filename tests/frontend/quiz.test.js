@@ -22,11 +22,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(50);
   check(d.querySelectorAll(".tile").length === lessons.length, "home lists every lesson");
   d.querySelector(".tile").click();
-  const opts = [...d.querySelectorAll(".opt")];
-  const right = lessons[0].quiz.options[lessons[0].quiz.answer];
+  const qs = lessons[0].quiz;
+  check(qs.length >= 3, "a lesson has several quiz questions");
+  check(/Question 1 of 3/.test(d.body.textContent), "the quiz says which question it is on");
+  let opts = [...d.querySelectorAll(".opt")];
+  const right = qs[0].options[qs[0].answer];
   const rightBtn = opts.find((b) => b.textContent === right);
   const wrongBtn = opts.find((b) => b.textContent !== right);
-  check(opts.length === lessons[0].quiz.options.length, "quiz shows every option");
+  check(opts.length === qs[0].options.length, "quiz shows every option");
   wrongBtn.click();
   check(wrongBtn.classList.contains("tried"), "wrong answer is marked");
   check(opts.every((b) => b.disabled), "all options lock during the cooldown");
@@ -39,9 +42,32 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check(rightBtn.classList.contains("right"), "right answer is marked");
   check(!d.querySelector(".opt.tried"), "no stale wrong mark after the right answer");
   check(d.querySelector(".fb").classList.contains("ok"), "feedback turns to success");
-  check(JSON.parse(w.localStorage.getItem("pystep")).done[lessons[0].id] === 1, "progress is saved in the browser");
-  d.querySelector(".b:not(.alt)").click();
+  check(!w.localStorage.getItem("pystep") || !JSON.parse(w.localStorage.getItem("pystep")).done[lessons[0].id], "a lesson is not finished after one question");
+
+  // answer the remaining questions
+  for (let k = 1; k < qs.length; k++) {
+    d.querySelector(".b.next").click();
+    check(new RegExp("Question " + (k + 1) + " of " + qs.length).test(d.body.textContent), "question " + (k + 1) + " opens");
+    [...d.querySelectorAll(".opt")].find((b) => b.textContent === qs[k].options[qs[k].answer]).click();
+  }
+  check(JSON.parse(w.localStorage.getItem("pystep")).done[lessons[0].id] === 1, "progress is saved after the last question");
+  d.querySelector(".b.next").click();
   check(/2\. /.test(d.querySelector("h2").textContent), "next lesson opens");
+
+  // daily review: needs a finished lesson, asks three questions, counts the streak
+  [...d.querySelectorAll("button")].find((b) => /All lessons/.test(b.textContent)).click();
+  [...d.querySelectorAll("button")].find((b) => /Daily review/.test(b.textContent)).click();
+  check(/Question 1 of 3/.test(d.body.textContent), "the review asks three questions");
+  const all = lessons[0].quiz;
+  for (let k = 0; k < 3; k++) {
+    const asked = [...d.querySelectorAll(".card p")].map((p) => p.textContent);
+    const q = all.find((x) => asked.includes(x.question));
+    check(!!q, "the review question comes from a finished lesson");
+    [...d.querySelectorAll(".opt")].find((b) => b.textContent === q.options[q.answer]).click();
+    if (k < 2) d.querySelector(".b.next").click();
+  }
+  check(/1 day in a row/.test(d.body.textContent), "finishing the review starts a streak");
+  check(JSON.parse(w.localStorage.getItem("pystep")).review.streak === 1, "the streak is saved");
   console.log(n + " checks passed");
   process.exit(0);
 })();

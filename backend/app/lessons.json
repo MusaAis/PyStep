@@ -8,16 +8,38 @@
   "output": "Hello, world!\nI am learning Python!",
   "remember": "print( ) = the parrot talks. Words go inside quotes: “like this”.",
   "challenge": "Change the words to your own name. What will it print?",
-  "quiz": {
-   "question": "Which line makes Python say Hi?",
-   "options": [
-    "print(\"Hi\")",
-    "say Hi",
-    "print(Hi"
-   ],
-   "answer": 0,
-   "success": "Right! print, round brackets, and quotes around the words."
-  }
+  "quiz": [
+   {
+    "question": "Which line makes Python say Hi?",
+    "options": [
+     "print(\"Hi\")",
+     "say Hi",
+     "print(Hi"
+    ],
+    "answer": 0,
+    "success": "Right! print, round brackets, and quotes around the words."
+   },
+   {
+    "question": "What must go around the words that print( ) says?",
+    "options": [
+     "Square brackets [ ]",
+     "Quotes, like \"this\"",
+     "Stars *"
+    ],
+    "answer": 1,
+    "success": "Yes! Quotes tell Python this is text to say out loud."
+   },
+   {
+    "question": "What shows on the screen after print(\"I am learning\")?",
+    "options": [
+     "print I am learning",
+     "\"I am learning\" with the quotes",
+     "I am learning"
+    ],
+    "answer": 2,
+    "success": "Right! print shows the words, and the quotes stay behind the scenes."
+   }
+  ]
  },
  {
   "id": "variables",
@@ -28,16 +50,38 @@
   "output": "Sam\n10",
   "remember": "One = means “put it in the box”. It does not mean “equals” like in maths.",
   "challenge": "Make a box called pet and put your favorite animal in it. Then print it.",
-  "quiz": {
-   "question": "What does score = 5 do?",
-   "options": [
-    "Puts 5 into a box named score",
-    "Prints 5",
-    "Deletes score"
-   ],
-   "answer": 0,
-   "success": "Yes! The box is named score and it holds 5."
-  }
+  "quiz": [
+   {
+    "question": "What does score = 5 do?",
+    "options": [
+     "Prints 5",
+     "Deletes score",
+     "Puts 5 into a box named score"
+    ],
+    "answer": 2,
+    "success": "Yes! The box is named score and it holds 5."
+   },
+   {
+    "question": "After age = 10 and then age = 11, what is in the age box?",
+    "options": [
+     "11",
+     "10",
+     "21"
+    ],
+    "answer": 0,
+    "success": "Yes! A box holds one thing, so the new value replaces the old one."
+   },
+   {
+    "question": "In name = \"Sam\", what is written on the sticker of the box?",
+    "options": [
+     "Sam",
+     "name",
+     "="
+    ],
+    "answer": 1,
+    "success": "Right! The sticker is the name. Sam is what is inside."
+   }
+  ]
  },
  {
   "id": "math",
@@ -48,16 +92,38 @@
   "output": "5\n6\n12\n4.0",
   "remember": "Times is a star *, not an x. Numbers never need quotes.",
   "challenge": "How many legs do 7 spiders have? Write 7 * 8 and print it.",
-  "quiz": {
-   "question": "What does print(6 * 2) show?",
-   "options": [
-    "12",
-    "8",
-    "62"
-   ],
-   "answer": 0,
-   "success": "Yes! * means times, so 6 times 2 is 12."
-  }
+  "quiz": [
+   {
+    "question": "What does print(6 * 2) show?",
+    "options": [
+     "8",
+     "12",
+     "62"
+    ],
+    "answer": 1,
+    "success": "Yes! * means times, so 6 times 2 is 12."
+   },
+   {
+    "question": "What does print(8 / 2) show?",
+    "options": [
+     "4",
+     "16",
+     "4.0"
+    ],
+    "answer": 2,
+    "success": "Yes! Division with / gives a number with a point, like 4.0."
+   },
+   {
+    "question": "Which sign means times in Python?",
+    "options": [
+     "*",
+     "x",
+     "+"
+    ],
+    "answer": 0,
+    "success": "Right! Times is a star, never the letter x."
+   }
+  ]
  },
  {
   "id": "strings",
@@ -68,16 +134,38 @@
   "output": "Icecream\nhahaha",
   "remember": "“Quotes” mean text. No quotes means a number or a box name.",
   "challenge": "Glue your first name and last name together. Add a space inside quotes: \" \".",
-  "quiz": {
-   "question": "What does print(\"5\" + \"5\") show?",
-   "options": [
-    "55",
-    "10",
-    "Error"
-   ],
-   "answer": 0,
-   "success": "Yes! In quotes, 5 is just a symbol like a letter, so they glue together: 55."
-  }
+  "quiz": [
+   {
+    "question": "What does print(\"5\" + \"5\") show?",
+    "options": [
+     "55",
+     "10",
+     "Error"
+    ],
+    "answer": 0,
+    "success": "Yes! In quotes, 5 is just a symbol like a letter, so they glue together: 55."
+   },
+   {
+    "question": "What does print(\"ha\" * 3) show?",
+    "options": [
+     "ha3",
+     "hahaha",
+     "ha ha ha"
+    ],
+    "answer": 1,
+    "success": "Yes! Multiplying a string repeats it."
+   },
+   {
+    "question": "Which of these is a string?",
+    "options": [
+     "42",
+     "score",
+     "\"42\""
+    ],
+    "answer": 2,
+    "success": "Right! Quotes make it text, even when it looks like a number."
+   }
+  ]
  },
  {
   "id": "input",
@@ -88,16 +176,38 @@
   "output": "What is your name? Maya   (you type Maya)\nNice to meet you, Maya",
   "remember": "input() = the computer listens. Always catch the answer in a box.",
   "challenge": "Ask for a favorite color and print: I like it too!",
-  "quiz": {
-   "question": "What does input() do?",
-   "options": [
-    "Waits for the user to type",
-    "Prints a number",
-    "Makes a loop"
-   ],
-   "answer": 0,
-   "success": "Right! It pauses and listens."
-  }
+  "quiz": [
+   {
+    "question": "What does input() do?",
+    "options": [
+     "Prints a number",
+     "Makes a loop",
+     "Waits for the user to type"
+    ],
+    "answer": 2,
+    "success": "Right! It pauses and listens."
+   },
+   {
+    "question": "Where should the answer from input() go?",
+    "options": [
+     "Into a box (a variable)",
+     "Into print",
+     "Nowhere, Python remembers it by itself"
+    ],
+    "answer": 0,
+    "success": "Yes! Always catch the answer in a box so you can use it."
+   },
+   {
+    "question": "In name = input(\"Name? \"), what does Python show before it waits?",
+    "options": [
+     "The word name",
+     "The words Name?",
+     "Nothing at all"
+    ],
+    "answer": 1,
+    "success": "Right! The words inside input( ) are the question the learner sees."
+   }
+  ]
  },
  {
   "id": "if-else",
@@ -108,16 +218,38 @@
   "output": "Take an umbrella",
   "remember": "Two equal signs == ask a question: “are these the same?” Don’t forget the colon : and the 4 spaces!",
   "challenge": "Change weather to \"sun\". Which line prints now?",
-  "quiz": {
-   "question": "In an if line, what asks “are they the same?”",
-   "options": [
-    "==",
-    "=",
-    "++"
-   ],
-   "answer": 0,
-   "success": "Yes! One = fills a box, two == compare."
-  }
+  "quiz": [
+   {
+    "question": "In an if line, what asks “are they the same?”",
+    "options": [
+     "=",
+     "==",
+     "++"
+    ],
+    "answer": 1,
+    "success": "Yes! One = fills a box, two == compare."
+   },
+   {
+    "question": "In the lesson code, if weather is \"sun\", which line prints?",
+    "options": [
+     "Take an umbrella",
+     "Both lines",
+     "Wear sunglasses"
+    ],
+    "answer": 2,
+    "success": "Yes! The else path runs when the question is not true."
+   },
+   {
+    "question": "What must the end of an if line have?",
+    "options": [
+     "A colon :",
+     "A semicolon ;",
+     "A full stop ."
+    ],
+    "answer": 0,
+    "success": "Right! if, else, for, while and def lines all end with a colon."
+   }
+  ]
  },
  {
   "id": "lists",
@@ -128,16 +260,38 @@
   "output": "apple\n4",
   "remember": "First item = number 0. append adds to the end. len counts them.",
   "challenge": "Make a list of 3 friends. Print the second one (hint: number 1).",
-  "quiz": {
-   "question": "With [\"a\",\"b\",\"c\"], what is item number 0?",
-   "options": [
-    "\"a\"",
-    "\"b\"",
-    "\"c\""
-   ],
-   "answer": 0,
-   "success": "Yes! The first item is always number 0."
-  }
+  "quiz": [
+   {
+    "question": "With [\"a\",\"b\",\"c\"], what is item number 0?",
+    "options": [
+     "\"a\"",
+     "\"b\"",
+     "\"c\""
+    ],
+    "answer": 0,
+    "success": "Yes! The first item is always number 0."
+   },
+   {
+    "question": "How many items does [\"a\", \"b\", \"c\"] have when you ask len( )?",
+    "options": [
+     "2",
+     "3",
+     "4"
+    ],
+    "answer": 1,
+    "success": "Yes! len counts the items, and a, b, c are 3."
+   },
+   {
+    "question": "Which one adds a new thing to the end of a list?",
+    "options": [
+     "push",
+     "put",
+     "append"
+    ],
+    "answer": 2,
+    "success": "Right! fruits.append(\"kiwi\") adds kiwi at the end."
+   }
+  ]
  },
  {
   "id": "dictionaries",
@@ -148,16 +302,38 @@
   "output": "Sam\n{'name': 'Sam', 'age': 20, 'city': 'Paris'}",
   "remember": "Dictionary = key → value, in { }. Look up with dict[key]. Add or change with dict[key] = value.",
   "challenge": "Make a dictionary for a book with a title and an author. Print the title.",
-  "quiz": {
-   "question": "With person = {\"name\": \"Sam\"}, what does person[\"name\"] give?",
-   "options": [
-    "Sam",
-    "name",
-    "person"
-   ],
-   "answer": 0,
-   "success": "Yes! The key goes in the square brackets and you get its value back."
-  }
+  "quiz": [
+   {
+    "question": "With person = {\"name\": \"Sam\"}, what does person[\"name\"] give?",
+    "options": [
+     "name",
+     "person",
+     "Sam"
+    ],
+    "answer": 2,
+    "success": "Yes! The key goes in the square brackets and you get its value back."
+   },
+   {
+    "question": "Which brackets make a dictionary?",
+    "options": [
+     "Curly { }",
+     "Square [ ]",
+     "Round ( )"
+    ],
+    "answer": 0,
+    "success": "Yes! Dictionaries live in curly brackets."
+   },
+   {
+    "question": "In {\"city\": \"Paris\"}, which part is the key?",
+    "options": [
+     "\"Paris\"",
+     "\"city\"",
+     "The curly brackets"
+    ],
+    "answer": 1,
+    "success": "Right! The key is what you look up. The value is what you get."
+   }
+  ]
  },
  {
   "id": "loops",
@@ -168,16 +344,38 @@
   "output": "Jump!\nJump!\nJump!\nI eat apple\nI eat kiwi",
   "remember": "for = “repeat for each”. range(3) = 3 times (0, 1, 2).",
   "challenge": "Make Python print Hooray! 5 times.",
-  "quiz": {
-   "question": "How many times does range(4) repeat?",
-   "options": [
-    "4",
-    "3",
-    "5"
-   ],
-   "answer": 0,
-   "success": "Yes! range(4) repeats 4 times."
-  }
+  "quiz": [
+   {
+    "question": "How many times does range(4) repeat?",
+    "options": [
+     "3",
+     "4",
+     "5"
+    ],
+    "answer": 1,
+    "success": "Yes! range(4) repeats 4 times."
+   },
+   {
+    "question": "What does for f in [\"apple\", \"kiwi\"] do?",
+    "options": [
+     "Runs the lines forever",
+     "Runs the lines only for the last fruit",
+     "Runs the indented lines once for apple and once for kiwi"
+    ],
+    "answer": 2,
+    "success": "Yes! A for loop visits each item, one at a time."
+   },
+   {
+    "question": "Which lines does a for loop repeat?",
+    "options": [
+     "The lines indented under the for line",
+     "Every line in the file",
+     "Only the for line itself"
+    ],
+    "answer": 0,
+    "success": "Right! The 4 spaces show which lines belong inside the loop."
+   }
+  ]
  },
  {
   "id": "while",
@@ -188,16 +386,38 @@
   "output": "3\n2\n1\nGo!",
   "remember": "while = keep going as long as the question is True. Change something inside the loop, or it never stops (press Ctrl+C to stop it).",
   "challenge": "Change the start to 5. Then make it count down by 2.",
-  "quiz": {
-   "question": "What happens if you forget count = count - 1?",
-   "options": [
-    "The loop runs forever",
-    "It prints Go! once",
-    "It stops by itself"
-   ],
-   "answer": 0,
-   "success": "Yes! Nothing ever changes, so count > 0 stays True forever."
-  }
+  "quiz": [
+   {
+    "question": "What happens if you forget count = count - 1?",
+    "options": [
+     "The loop runs forever",
+     "It prints Go! once",
+     "It stops by itself"
+    ],
+    "answer": 0,
+    "success": "Yes! Nothing ever changes, so count > 0 stays True forever."
+   },
+   {
+    "question": "What makes a while loop stop?",
+    "options": [
+     "Python gets tired after 3 times",
+     "Its question becomes False",
+     "The word print"
+    ],
+    "answer": 1,
+    "success": "Yes! The loop stops the moment the question is False."
+   },
+   {
+    "question": "What does while count > 0 ask?",
+    "options": [
+     "Is count equal to 0?",
+     "Is count smaller than 0?",
+     "Is count bigger than 0?"
+    ],
+    "answer": 2,
+    "success": "Right! The sign > means bigger than."
+   }
+  ]
  },
  {
   "id": "functions",
@@ -208,16 +428,38 @@
   "output": "Go Ali go!\nGo Zoe go!",
   "remember": "def = “define a spell”. Using the name with ( ) = casting it.",
   "challenge": "Write a function called greet that prints Good morning plus a name.",
-  "quiz": {
-   "question": "Which word starts making a function?",
-   "options": [
-    "def",
-    "for",
-    "print"
-   ],
-   "answer": 0,
-   "success": "Yes! def teaches Python a new spell."
-  }
+  "quiz": [
+   {
+    "question": "Which word starts making a function?",
+    "options": [
+     "for",
+     "print",
+     "def"
+    ],
+    "answer": 2,
+    "success": "Yes! def teaches Python a new spell."
+   },
+   {
+    "question": "What does cheer(\"Ali\") do?",
+    "options": [
+     "Casts the spell: runs its steps with Ali",
+     "Makes a new function called Ali",
+     "Deletes the function cheer"
+    ],
+    "answer": 0,
+    "success": "Yes! Using the name with ( ) casts the spell."
+   },
+   {
+    "question": "In def cheer(name), what is name?",
+    "options": [
+     "The name of the function itself",
+     "A box the function fills when it is called",
+     "A number"
+    ],
+    "answer": 1,
+    "success": "Right! cheer(\"Ali\") puts Ali into the name box."
+   }
+  ]
  },
  {
   "id": "errors",
@@ -228,16 +470,38 @@
   "output": "Traceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    print(nme)\nNameError: name 'nme' is not defined. Did you mean: 'name'?",
   "remember": "Read the LAST line first: it names the problem, and newer Python often suggests the fix. The line number above it tells you where. Here: a typo, nme instead of name.",
   "challenge": "Break something on purpose (misspell print) and read the error message.",
-  "quiz": {
-   "question": "Which part of an error message should you read first?",
-   "options": [
-    "The last line",
-    "The first line",
-    "None of it"
-   ],
-   "answer": 0,
-   "success": "Yes! The last line tells you the kind of error and what went wrong."
-  }
+  "quiz": [
+   {
+    "question": "Which part of an error message should you read first?",
+    "options": [
+     "The first line",
+     "The last line",
+     "None of it"
+    ],
+    "answer": 1,
+    "success": "Yes! The last line tells you the kind of error and what went wrong."
+   },
+   {
+    "question": "In NameError: name 'nme' is not defined, what went wrong?",
+    "options": [
+     "The computer is broken",
+     "Python needs more memory",
+     "Python does not know the word nme"
+    ],
+    "answer": 2,
+    "success": "Yes! It is usually a typo, so check the spelling."
+   },
+   {
+    "question": "What does the line number in an error message tell you?",
+    "options": [
+     "Where Python got confused",
+     "How many errors there are",
+     "How long the program took"
+    ],
+    "answer": 0,
+    "success": "Right! Start looking at that line."
+   }
+  ]
  },
  {
   "id": "project",
@@ -248,15 +512,37 @@
   "output": "Guess 1-10: 4\nTry again\nGuess 1-10: 7\nYou win!",
   "remember": "int( ) turns typed text into a real number. break leaves the loop early.",
   "challenge": "Change the secret number and give the player 5 tries.",
-  "quiz": {
-   "question": "Why do we write int(input(...))?",
-   "options": [
-    "To turn the typed text into a number",
-    "To print louder",
-    "To end the program"
-   ],
-   "answer": 0,
-   "success": "Yes! input gives text, and int makes it a number so == can compare."
-  }
+  "quiz": [
+   {
+    "question": "Why do we write int(input(...))?",
+    "options": [
+     "To turn the typed text into a number",
+     "To print louder",
+     "To end the program"
+    ],
+    "answer": 0,
+    "success": "Yes! input gives text, and int makes it a number so == can compare."
+   },
+   {
+    "question": "What does break do in the game?",
+    "options": [
+     "Breaks the computer",
+     "Leaves the loop early",
+     "Starts the loop again"
+    ],
+    "answer": 1,
+    "success": "Yes! When the guess is right, break ends the loop."
+   },
+   {
+    "question": "What does range(3) give the player?",
+    "options": [
+     "3 wins",
+     "1 try",
+     "3 tries"
+    ],
+    "answer": 2,
+    "success": "Right! The loop runs 3 times, so there are 3 guesses."
+   }
+  ]
  }
 ]

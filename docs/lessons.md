@@ -9,7 +9,7 @@ Every lesson has the same parts, in this order.
 3. Output: the exact text the example prints.
 4. Remember: a one-line rule.
 5. Your turn: a small task. The learner types code in a built-in editor, runs it, and presses Check my work.
-6. Quiz: one multiple-choice question with an explanation of the right answer.
+6. Quiz: three multiple-choice questions, one after another, each with an explanation of the right answer.
 
 ## File format
 
@@ -21,12 +21,13 @@ Lessons live in `backend/app/lessons.json`. The file is a list of objects with t
 | `emoji`, `title` | string | Tile and heading. |
 | `story`, `remember`, `challenge` | string | Plain text. |
 | `code`, `output` | string | Example and the text it prints. |
-| `quiz.question` | string | Question text. |
-| `quiz.options` | list of strings | Two or more answers. |
-| `quiz.answer` | integer | Index of the right option in `options`. |
-| `quiz.success` | string | Message shown after the right answer. |
+| `quiz` | list | Three or more questions. The lesson counts as done when the learner answers the last one. |
+| `quiz[].question` | string | Question text. |
+| `quiz[].options` | list of strings | Two or more different answers. |
+| `quiz[].answer` | integer | Index of the right option in `options`. Spread the right answers over different positions. |
+| `quiz[].success` | string | Message shown after the right answer. |
 
-The server checks the file at startup. It stops if an `id` repeats, if `options` has fewer than two entries, or if `answer` is out of range.
+The server checks the file at startup. It stops if an `id` repeats, if a question has fewer than two options or repeats an option, or if `answer` is out of range.
 The browser shuffles the options for each learner.
 
 ## Practice file
@@ -72,6 +73,10 @@ The editor runs Python in the learner's own browser with Pyodide, inside a Web W
 - `input()` asks its question under the code. The program runs again from the start with each new answer added, so a program that prints random numbers uses a fixed seed.
 - A program that runs for more than 5 seconds is stopped and the worker restarts. A program that prints more than 20000 characters is stopped.
 - Error messages name the line and add a plain-English hint.
+
+## Daily review
+
+The Review button on the home page asks three random questions from lessons the learner has finished. Finishing a review on consecutive days builds a streak, saved in the browser.
 
 ## Quiz cooldown
 

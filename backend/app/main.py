@@ -18,11 +18,13 @@ def load_lessons() -> list[dict]:
     practice = json.loads((BASE / "practice.json").read_text(encoding="utf-8"))
     ids = set()
     for ls in lessons:
-        q = ls["quiz"]
+        assert isinstance(ls["quiz"], list) and ls["quiz"], f"lesson {ls['id']} needs at least one quiz question"
+        for n, q in enumerate(ls["quiz"], 1):
+            assert len(q["options"]) >= 2, f"lesson {ls['id']} question {n} needs 2+ options"
+            assert len(set(q["options"])) == len(q["options"]), f"lesson {ls['id']} question {n} repeats an option"
+            assert 0 <= q["answer"] < len(q["options"]), f"bad answer index in lesson {ls['id']} question {n}"
         assert ls["id"] not in ids, f"duplicate lesson id {ls['id']}"
         ids.add(ls["id"])
-        assert len(q["options"]) >= 2, f"lesson {ls['id']} needs 2+ options"
-        assert 0 <= q["answer"] < len(q["options"]), f"bad answer index in lesson {ls['id']}"
         p = practice[ls["id"]]  # every lesson needs a hands-on task
         assert p["checks"] and all({"test", "tell"} <= c.keys() for c in p["checks"]), f"bad checks in lesson {ls['id']}"
         ls["practice"] = p
