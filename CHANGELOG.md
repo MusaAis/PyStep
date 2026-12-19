@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bug hunt: 11 broken programs to fix, each with Run, hints, a checker and an answer. Fixed bugs are saved and included in the progress file.
+- New `/api/bugs` route and `backend/app/bugs.json`.
 - Save my progress and Load progress buttons: a small JSON file moves stars, coding badges and the review streak to another device. Typed drafts are not included, and loading only adds.
 - Syntax colors in every code editor and in shown answers.
 - Offline use: a service worker saves the page, the lessons and Python after the first visit.

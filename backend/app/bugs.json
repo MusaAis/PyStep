@@ -1,0 +1,223 @@
+[
+ {
+  "id": "missing-quote",
+  "title": "The missing quote",
+  "goal": "The program should say Hello.",
+  "practice": {
+   "starter": "print(\"Hello)\n",
+   "checks": [
+    {
+     "test": "out.strip() == 'Hello'",
+     "tell": "The program should print exactly Hello."
+    }
+   ],
+   "hint": "Text needs a quote at the start and at the end. One quote is missing.",
+   "solution": "print(\"Hello\")\n"
+  }
+ },
+ {
+  "id": "typo-name",
+  "title": "The typo",
+  "goal": "The program should print Sam.",
+  "practice": {
+   "starter": "name = \"Sam\"\nprint(nme)\n",
+   "checks": [
+    {
+     "test": "uses('Assign')",
+     "tell": "Keep the box called name and put Sam inside it."
+    },
+    {
+     "test": "out.strip() == 'Sam'",
+     "tell": "The program should print Sam."
+    }
+   ],
+   "hint": "Read the error: Python does not know nme. Look at how the box was spelled.",
+   "solution": "name = \"Sam\"\nprint(name)\n"
+  }
+ },
+ {
+  "id": "text-and-number",
+  "title": "Text plus number",
+  "goal": "The program should print: I am 10 years old",
+  "practice": {
+   "starter": "age = 10\nprint(\"I am \" + age + \" years old\")\n",
+   "checks": [
+    {
+     "test": "uses('Add') and ns.get('age') == 10",
+     "tell": "Keep age = 10 and join the pieces with +."
+    },
+    {
+     "test": "out.strip() == 'I am 10 years old'",
+     "tell": "The program should print exactly: I am 10 years old"
+    }
+   ],
+   "hint": "You cannot glue text and a number with +. Turn the number into text with str( ).",
+   "solution": "age = 10\nprint(\"I am \" + str(age) + \" years old\")\n"
+  }
+ },
+ {
+  "id": "missing-colon",
+  "title": "The missing colon",
+  "goal": "The program should print Take an umbrella.",
+  "practice": {
+   "starter": "weather = \"rain\"\nif weather == \"rain\"\n    print(\"Take an umbrella\")\n",
+   "checks": [
+    {
+     "test": "uses('If')",
+     "tell": "Keep the if question."
+    },
+    {
+     "test": "out.strip() == 'Take an umbrella'",
+     "tell": "The program should print Take an umbrella."
+    }
+   ],
+   "hint": "An if line must end with something. Look at the end of line 2.",
+   "solution": "weather = \"rain\"\nif weather == \"rain\":\n    print(\"Take an umbrella\")\n"
+  }
+ },
+ {
+  "id": "one-equals",
+  "title": "One equals sign too few",
+  "goal": "The program should print Correct.",
+  "practice": {
+   "starter": "answer = 4\nif answer = 4:\n    print(\"Correct\")\n",
+   "checks": [
+    {
+     "test": "uses('Compare')",
+     "tell": "Ask the question with two equal signs (==)."
+    },
+    {
+     "test": "out.strip() == 'Correct'",
+     "tell": "The program should print Correct."
+    }
+   ],
+   "hint": "One = puts something in a box. To ask are these the same? you need two.",
+   "solution": "answer = 4\nif answer == 4:\n    print(\"Correct\")\n"
+  }
+ },
+ {
+  "id": "lost-indent",
+  "title": "The lost spaces",
+  "goal": "The program should print Hooray! three times.",
+  "practice": {
+   "starter": "for i in range(3):\nprint(\"Hooray!\")\n",
+   "checks": [
+    {
+     "test": "uses('For')",
+     "tell": "Keep the for loop."
+    },
+    {
+     "test": "lines == ['Hooray!'] * 3",
+     "tell": "Hooray! should print three times, one per line."
+    }
+   ],
+   "hint": "The line after a colon needs 4 spaces at the start.",
+   "solution": "for i in range(3):\n    print(\"Hooray!\")\n"
+  }
+ },
+ {
+  "id": "last-pocket",
+  "title": "The missing pocket",
+  "goal": "The program should print mango, the last fruit.",
+  "practice": {
+   "starter": "fruits = [\"apple\", \"banana\", \"mango\"]\nprint(fruits[3])\n",
+   "checks": [
+    {
+     "test": "uses('Subscript')",
+     "tell": "Pick the fruit with its pocket number, for example fruits[1]."
+    },
+    {
+     "test": "out.strip() == 'mango'",
+     "tell": "The program should print mango."
+    }
+   ],
+   "hint": "Counting starts at 0. A list of 3 has pockets 0, 1 and 2.",
+   "solution": "fruits = [\"apple\", \"banana\", \"mango\"]\nprint(fruits[2])\n"
+  }
+ },
+ {
+  "id": "missing-key",
+  "title": "The missing key",
+  "goal": "The program should print the city of the person.",
+  "practice": {
+   "starter": "person = {\"name\": \"Sam\", \"age\": 20}\nprint(person[\"city\"])\n",
+   "checks": [
+    {
+     "test": "isinstance(ns.get('person'), dict) and 'city' in ns['person']",
+     "tell": "Add a city to the person dictionary."
+    },
+    {
+     "test": "out.strip() == str(ns['person']['city'])",
+     "tell": "Print the city you put in the dictionary."
+    }
+   ],
+   "hint": "You can only look up a key that is in the dictionary. Add \"city\" with a value.",
+   "solution": "person = {\"name\": \"Sam\", \"age\": 20, \"city\": \"Paris\"}\nprint(person[\"city\"])\n"
+  }
+ },
+ {
+  "id": "uncast-spell",
+  "title": "The spell nobody casts",
+  "goal": "The program should print Go Ali go!",
+  "practice": {
+   "starter": "def cheer(name):\n    print(\"Go\", name, \"go!\")\n",
+   "checks": [
+    {
+     "test": "calls('cheer')",
+     "tell": "Cast the spell: call cheer with a name, like cheer(\"Ali\")."
+    },
+    {
+     "test": "'Go' in out and 'go!' in out",
+     "tell": "The program should print Go and the name and go!"
+    }
+   ],
+   "hint": "Writing def only teaches the spell. Call it by name with ( ) to cast it.",
+   "solution": "def cheer(name):\n    print(\"Go\", name, \"go!\")\n\ncheer(\"Ali\")\n"
+  }
+ },
+ {
+  "id": "text-not-number",
+  "title": "Text that looks like a number",
+  "goal": "The program should ask for an age and print the age plus 1.",
+  "practice": {
+   "starter": "age = input(\"Age? \")\nprint(age + 1)\n",
+   "checks": [
+    {
+     "test": "calls('int')",
+     "tell": "Turn the typed text into a number with int( )."
+    },
+    {
+     "test": "lines[-1] == '11'",
+     "tell": "Typing 10 should print 11."
+    }
+   ],
+   "hint": "input( ) always gives text. Use int( ) before adding.",
+   "solution": "age = int(input(\"Age? \"))\nprint(age + 1)\n",
+   "runs": [
+    [
+     "10"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "never-ending",
+  "title": "The loop that never ends",
+  "goal": "The program should print 3, 2, 1 and then Go!",
+  "practice": {
+   "starter": "count = 3\nwhile count > 0:\n    print(count)\nprint(\"Go!\")\n",
+   "checks": [
+    {
+     "test": "uses('While')",
+     "tell": "Keep the while loop."
+    },
+    {
+     "test": "out.split() == ['3', '2', '1', 'Go!']",
+     "tell": "The program should print 3, 2, 1 and then Go!"
+    }
+   ],
+   "hint": "Something inside the loop must change, or the question stays True forever.",
+   "solution": "count = 3\nwhile count > 0:\n    print(count)\n    count = count - 1\nprint(\"Go!\")\n"
+  }
+ }
+]

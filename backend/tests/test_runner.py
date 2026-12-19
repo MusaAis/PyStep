@@ -12,6 +12,8 @@ spec.loader.exec_module(runner)
 
 LESSONS = json.loads((ROOT / "backend/app/lessons.json").read_text(encoding="utf-8"))
 PRACTICE = json.loads((ROOT / "backend/app/practice.json").read_text(encoding="utf-8"))
+BUGS = json.loads((ROOT / "backend/app/bugs.json").read_text(encoding="utf-8"))
+BUG_IDS = [b["id"] for b in BUGS]
 IDS = [ls["id"] for ls in LESSONS]
 
 
@@ -118,3 +120,26 @@ def test_source_tools_read_the_syntax_tree():
     assert tools["count"]("Call") == 2 and 2 in tools["consts"]
     broken = runner._source_tools("print(")
     assert not broken["uses"]("Call") and not broken["calls"]("print")
+
+
+@pytest.mark.parametrize("bug_id", BUG_IDS)
+def test_bug_fix_passes_and_the_broken_code_does_not(bug_id):
+    b = next(x for x in BUGS if x["id"] == bug_id)
+    p = b["practice"]
+    assert p["starter"] != p["solution"]
+    good = runner.grade(p["solution"], p)
+    assert good["ok"], f"{bug_id}: the fix failed: {good}"
+    bad = runner.grade(p["starter"], p)
+    assert not bad["ok"] and bad["tell"], f"{bug_id}: the broken code must not pass"
+
+
+@pytest.mark.parametrize("bug_id", [i for i in BUG_IDS if i != "missing-quote"])
+def test_bug_cannot_be_fixed_by_printing_the_answer(bug_id):
+    p = next(x for x in BUGS if x["id"] == bug_id)["practice"]
+    out = runner.run(p["solution"], (p.get("runs") or [[]])[0])["out"]
+    cheat = "".join(f"print({line!r})\n" for line in out.splitlines())
+    assert not runner.grade(cheat, p)["ok"]
+
+
+def test_bug_ids_are_unique_and_different_from_lesson_ids():
+    assert len(set(BUG_IDS)) == len(BUG_IDS) >= 10

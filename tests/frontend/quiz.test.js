@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, "frontend/index.html"), "utf8")
   .replace(/<script src[^>]*><\/script>/g, "").replace(/<link rel="stylesheet"[^>]*>/, "");
 const dom = new JSDOM(html, { runScripts: "outside-only", url: "http://localhost/" });
 const w = dom.window, d = w.document;
-w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(lessons) });
+w.fetch = (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(/bugs/.test(u) ? JSON.parse(fs.readFileSync(path.join(root, "backend/app/bugs.json"), "utf8")) : lessons) });
 w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.confirm = () => true;
 w.eval(fs.readFileSync(path.join(root, "frontend/app.js"), "utf8"));
 

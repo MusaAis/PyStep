@@ -15,3 +15,5 @@ Release notes are in [../CHANGELOG.md](../CHANGELOG.md).
 | `#/lesson/<id>` | One lesson, for example `#/lesson/loops` |
 | `#/playground` | Free coding |
 | `#/review` | Daily review |
+| `#/bugs` | Bug hunt list |
+| `#/bug/<id>` | One bug to fix, for example `#/bug/typo-name` |

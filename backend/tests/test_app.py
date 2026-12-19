@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from app.main import create_app, LESSONS
+from app.main import create_app, LESSONS, BUGS
 
 c = TestClient(create_app(origins=[], serve_frontend=False))
 
@@ -60,3 +60,10 @@ def test_right_answer_is_not_always_the_longest():
     )
     total = sum(len(ls["quiz"]) for ls in LESSONS)
     assert longest <= total * 0.7
+
+
+def test_bugs_are_served():
+    data = c.get("/api/bugs").json()
+    assert len(data) == len(BUGS) >= 10
+    assert all({"id", "title", "goal", "practice"} <= b.keys() and b["practice"]["starter"] for b in data)
+    assert c.get("/healthz").json()["bugs"] == len(BUGS)

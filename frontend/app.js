@@ -4,8 +4,8 @@
   var KEYS = ["Tab", "\"", "(", ")", ":", "=", "[", "]", "{", "}", "#"]; // quick keys for phone keyboards
   var PLAYGROUND = "# Type any Python here, then press Run\nname = input(\"What is your name? \")\nprint(\"Hello,\", name)\n";
   var app = document.getElementById("app");
-  var lessons = [];
-  var progress = { done: {}, coded: {}, drafts: {}, review: { last: "", streak: 0 } };
+  var lessons = [], bugs = [];
+  var progress = { done: {}, coded: {}, drafts: {}, bugs: {}, review: { last: "", streak: 0 } };
   var timer = null;
 
   try {
@@ -15,6 +15,7 @@
   progress.coded = progress.coded || {};
   progress.drafts = progress.drafts || {};
   progress.review = progress.review || { last: "", streak: 0 };
+  progress.bugs = progress.bugs || {};
   function save() { try { localStorage.setItem("pystep", JSON.stringify(progress)); } catch (e) {} }
 
   function h(tag, cls, text) {
@@ -27,6 +28,9 @@
     if (timer) { clearInterval(timer); timer = null; }
     if (window.PyRun) PyRun.stop();
     app.textContent = "";
+  }
+  function known() {
+    return { lessons: lessons.map(function (l) { return l.id; }), bugs: bugs.map(function (b) { return b.id; }) };
   }
   function dayKey(offset) {
     var d = new Date(); d.setDate(d.getDate() + (offset || 0));
@@ -172,7 +176,7 @@
         PyRun.grade(ta.value, p, function (t) { say(t); }).then(function (r) {
           setBusy(false);
           if (r.fatal || r.timeout || r.stopped) return problem(r);
-          if (r.ok) { say("🎉 Correct! You wrote real Python. Now try the quiz below.", "ok"); if (o.onPass) o.onPass(); return; }
+          if (r.ok) { say(o.passText || "🎉 Correct! You wrote real Python. Now try the quiz below.", "ok"); if (o.onPass) o.onPass(); return; }
           fails++;
           say("Not yet: " + r.tell, "bad");
           term.hidden = false; tout.textContent = r.out || ""; tin.hidden = true; perr.hidden = true;
@@ -270,6 +274,12 @@
     }
     if (path === "/playground") return playground();
     if (path === "/review") return review();
+    if (path === "/bugs") return bugList();
+    var b = /^\/bug\/([\w-]+)$/.exec(path);
+    if (b) {
+      for (var k = 0; k < bugs.length; k++) if (bugs[k].id === b[1]) return bugPage(k);
+      return bugList();
+    }
     home();
   }
   window.addEventListener("hashchange", function () {
@@ -303,10 +313,13 @@
     var row = h("div", "row");
     var rv = h("button", "b", progress.review.last === dayKey(0) ? "🔁 Review again" : "🔁 Daily review");
     rv.onclick = function () { go("/review"); }; row.appendChild(rv);
+    if (bugs.length) {
+      var bh = h("button", "b", "🐛 Bug hunt"); bh.onclick = function () { go("/bugs"); }; row.appendChild(bh);
+    }
     var pg = h("button", "b", "🧪 Playground"); pg.onclick = function () { go("/playground"); }; row.appendChild(pg);
     var rs = h("button", "b alt", "Start over");
     rs.onclick = function () {
-      if (window.confirm("Erase all your stars and start over?")) { progress = { done: {}, coded: {}, drafts: {}, review: { last: "", streak: 0 } }; save(); go("/"); }
+      if (window.confirm("Erase all your stars and start over?")) { progress = { done: {}, coded: {}, drafts: {}, bugs: {}, review: { last: "", streak: 0 } }; save(); go("/"); }
     };
     row.appendChild(rs);
     app.appendChild(row);
@@ -314,7 +327,7 @@
     var keep = h("div", "row");
     var sv = h("button", "b alt", "💾 Save my progress");
     sv.onclick = function () {
-      var blob = new Blob([Progress.toFile(progress, lessons.map(function (l) { return l.id; }))], { type: "application/json" });
+      var blob = new Blob([Progress.toFile(progress, known())], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "pystep-progress.json";
       document.body.appendChild(a); a.click(); a.remove();
@@ -329,11 +342,11 @@
       var f = pick.files && pick.files[0]; if (!f) return;
       var fr = new FileReader();
       fr.onload = function () {
-        var r = Progress.parse(String(fr.result), lessons.map(function (l) { return l.id; }));
+        var r = Progress.parse(String(fr.result), known());
         if (!r.ok) { note.textContent = r.why; return; }
         var added = Progress.merge(progress, r.data); save(); home();
         var n2 = app.querySelector(".keepnote");
-        if (n2) n2.textContent = added ? "Loaded. " + added + (added === 1 ? " lesson was" : " lessons were") + " added." : "Loaded. Nothing new was in the file.";
+        if (n2) n2.textContent = added ? "Loaded. " + added + (added === 1 ? " item was" : " items were") + " added." : "Loaded. Nothing new was in the file.";
       };
       fr.onerror = function () { note.textContent = "The file could not be read."; };
       fr.readAsText(f);
@@ -342,6 +355,49 @@
     keep.appendChild(sv); keep.appendChild(ld); keep.appendChild(pick);
     var note = h("p", "keepnote small"); note.setAttribute("role", "status");
     app.appendChild(keep); app.appendChild(note);
+  }
+
+  function bugList() {
+    clear(); window.scrollTo(0, 0);
+    var bk = h("button", "b alt", "← All lessons"); bk.onclick = function () { go("/"); }; app.appendChild(bk);
+    var n = bugs.filter(function (b) { return progress.bugs[b.id]; }).length;
+    var c = h("div", "card");
+    c.appendChild(h("h2", null, "🐛 Bug hunt"));
+    c.appendChild(h("p", null, "Each program below is broken. Find the bug and fix it. This is what real programmers do all day. " + n + " of " + bugs.length + " fixed."));
+    var map = h("div", "map");
+    bugs.forEach(function (b, i) {
+      var t = h("button", "tile" + (progress.bugs[b.id] ? " done" : ""));
+      t.appendChild(h("b", null, (i + 1) + ". " + b.title));
+      t.appendChild(document.createElement("br"));
+      t.appendChild(h("small", null, progress.bugs[b.id] ? "✅ Fixed" : "Still broken"));
+      t.onclick = function () { go("/bug/" + b.id); };
+      map.appendChild(t);
+    });
+    c.appendChild(map); app.appendChild(c);
+  }
+
+  function bugPage(i) {
+    clear(); window.scrollTo(0, 0);
+    var b = bugs[i];
+    var bk = h("button", "b alt", "← All bugs"); bk.onclick = function () { go("/bugs"); }; app.appendChild(bk);
+    var c = h("div", "card");
+    c.appendChild(h("h2", null, "🐛 " + (i + 1) + ". " + b.title));
+    c.appendChild(h("p", null, "🎯 " + b.goal));
+    c.appendChild(h("p", "small", "Press Run to see what goes wrong, fix the code, then press Check my work."));
+    var after = h("div", "row");
+    c.appendChild(editor({
+      code: b.practice.starter, practice: b.practice, keys: true, draftKey: "bug:" + b.id, label: "Bug hunt code editor",
+      passText: "🎉 Fixed! You found the bug.",
+      onPass: function () {
+        progress.bugs[b.id] = 1; save();
+        if (after.childNodes.length) return;
+        var nx = h("button", "b next", i < bugs.length - 1 ? "Next bug →" : "All bugs");
+        nx.onclick = function () { go(i < bugs.length - 1 ? "/bug/" + bugs[i + 1].id : "/bugs"); };
+        after.appendChild(nx);
+      }
+    }));
+    c.appendChild(after);
+    app.appendChild(c);
   }
 
   function playground() {
@@ -421,10 +477,11 @@
     app.appendChild(c);
   }
 
-  fetch(((window.PYSTEP_CONFIG && window.PYSTEP_CONFIG.apiBase) || "") + "/api/lessons")
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  var base = (window.PYSTEP_CONFIG && window.PYSTEP_CONFIG.apiBase) || "";
+  function getJSON(path) { return fetch(base + path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  Promise.all([getJSON("/api/lessons"), getJSON("/api/bugs").catch(function () { return []; })])  // an older server has no bugs
     .then(function (d) {
-      lessons = d;
+      lessons = d[0]; bugs = Array.isArray(d[1]) ? d[1] : [];
       var p = location.hash.replace(/^#/, "") || "/"; current = p; render(p);
       // Start loading Python while the learner reads, so the first Run is quick.
       var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1500); };

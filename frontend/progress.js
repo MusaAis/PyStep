@@ -11,16 +11,16 @@ window.Progress = (function () {
   }
 
   // The text of the file to download.
-  function toFile(progress, ids, now) {
+  function toFile(progress, known, now) {
     return JSON.stringify({
       app: "pystep", version: 1, saved: (now || new Date()).toISOString(),
-      done: pick(progress.done, ids), coded: pick(progress.coded, ids),
+      done: pick(progress.done, known.lessons), coded: pick(progress.coded, known.lessons), bugs: pick(progress.bugs, known.bugs),
       review: { last: progress.review.last, streak: progress.review.streak }
     }, null, 1);
   }
 
   // Reads the text of a file. Returns { ok: true, data } or { ok: false, why }. Lessons this site does not have are ignored.
-  function parse(text, ids) {
+  function parse(text, known) {
     if (typeof text !== "string" || text.length > MAX_BYTES) return { ok: false, why: "That file is too big to be a PyStep file." };
     var d;
     try { d = JSON.parse(text); } catch (e) { return { ok: false, why: "That file is not a PyStep progress file." }; }
@@ -30,7 +30,7 @@ window.Progress = (function () {
     return {
       ok: true,
       data: {
-        done: pick(d.done, ids), coded: pick(d.coded, ids),
+        done: pick(d.done, known.lessons), coded: pick(d.coded, known.lessons), bugs: pick(d.bugs, known.bugs),
         review: {
           last: typeof r.last === "string" && DAY.test(r.last) ? r.last : "",
           streak: isFinite(streak) && streak >= 0 && streak < 100000 ? Math.floor(streak) : 0
@@ -39,13 +39,14 @@ window.Progress = (function () {
     };
   }
 
-  // Adds the loaded progress to what is already there. Nothing the learner has done is removed.
+  // Adds the loaded progress (returns how many lessons and fixed bugs are new) to what is already there. Nothing the learner has done is removed.
   function merge(progress, data) {
-    var before = Object.keys(progress.done).length;
+    var before = Object.keys(progress.done).length + Object.keys(progress.bugs).length;
     Object.keys(data.done).forEach(function (k) { progress.done[k] = 1; });
+    Object.keys(data.bugs).forEach(function (k) { progress.bugs[k] = 1; });
     Object.keys(data.coded).forEach(function (k) { progress.coded[k] = 1; });
     if (data.review.last > progress.review.last) progress.review = { last: data.review.last, streak: data.review.streak };
-    return Object.keys(progress.done).length - before;
+    return Object.keys(progress.done).length + Object.keys(progress.bugs).length - before;
   }
 
   return { toFile: toFile, parse: parse, merge: merge };

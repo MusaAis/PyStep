@@ -6,6 +6,8 @@ const path = require("path");
 const root = path.join(__dirname, "..", "..");
 const lessons = JSON.parse(fs.readFileSync(path.join(root, "backend/app/lessons.json"), "utf8"));
 const ids = lessons.map((l) => l.id);
+const bugIds = JSON.parse(fs.readFileSync(path.join(root, "backend/app/bugs.json"), "utf8")).map((b) => b.id);
+const known = { lessons: ids, bugs: bugIds };
 const html = fs.readFileSync(path.join(root, "frontend/index.html"), "utf8")
   .replace(/<script src[^>]*><\/script>/g, "").replace(/<link rel="stylesheet"[^>]*>/, "");
 
@@ -13,7 +15,7 @@ function open(saved) {
   const dom = new JSDOM(html, { runScripts: "outside-only", url: "http://localhost/" });
   const w = dom.window;
   if (saved) w.localStorage.setItem("pystep", JSON.stringify(saved));
-  w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(lessons) });
+  w.fetch = (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(/bugs/.test(u) ? JSON.parse(fs.readFileSync(path.join(root, "backend/app/bugs.json"), "utf8")) : lessons) });
   w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.confirm = () => true;
   w.eval(fs.readFileSync(path.join(root, "frontend/progress.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(root, "frontend/app.js"), "utf8"));
@@ -26,25 +28,25 @@ const read = (w, blob) => new Promise((res) => { const fr = new w.FileReader(); 
 const press = (w, label) => [...w.document.querySelectorAll("button")].find((b) => b.textContent.includes(label)).click();
 
 (async () => {
-  const w = open({ done: { print: 1, math: 1 }, coded: { print: 1 }, drafts: { "lesson:print": "secret draft" }, review: { last: "2026-12-18", streak: 4 } });
+  const w = open({ done: { print: 1, math: 1 }, coded: { print: 1 }, bugs: {}, drafts: { "lesson:print": "secret draft" }, review: { last: "2026-12-18", streak: 4 } });
   await sleep(60);
   const P = w.Progress;
 
   // plain functions
-  const file = P.toFile({ done: { print: 1, nope: 1 }, coded: {}, review: { last: "2026-12-18", streak: 4 } }, ids, new Date("2026-12-19T10:00:00Z"));
-  const back = P.parse(file, ids);
-  check(back.ok && back.data.done.print === 1 && !("nope" in back.data.done), "a saved file loads and unknown lessons are left out");
+  const file = P.toFile({ done: { print: 1, nope: 1 }, coded: {}, bugs: { "typo-name": 1, gone: 1 }, review: { last: "2026-12-18", streak: 4 } }, known, new Date("2026-12-19T10:00:00Z"));
+  const back = P.parse(file, known);
+  check(back.ok && back.data.done.print === 1 && !("nope" in back.data.done) && back.data.bugs["typo-name"] === 1 && !("gone" in back.data.bugs), "a saved file loads, with fixed bugs, and unknown ones are left out");
   check(back.data.review.streak === 4 && back.data.review.last === "2026-12-18", "the streak is kept");
-  check(!/draft/.test(P.toFile({ done: {}, coded: {}, drafts: { x: "y" }, review: { last: "", streak: 0 } }, ids)), "typed drafts are not put in the file");
-  check(!P.parse("not json at all", ids).ok && !P.parse("{}", ids).ok && !P.parse('{"app":"other","version":1}', ids).ok, "files that are not PyStep files are refused");
-  check(!P.parse("x".repeat(100001), ids).ok, "a file that is too big is refused");
-  const odd = P.parse(JSON.stringify({ app: "pystep", version: 1, done: { print: 2, math: "yes", loops: 1 }, review: { last: "<b>hi</b>", streak: -5 } }), ids);
+  check(!/draft/.test(P.toFile({ done: {}, coded: {}, bugs: {}, drafts: { x: "y" }, review: { last: "", streak: 0 } }, known)), "typed drafts are not put in the file");
+  check(!P.parse("not json at all", known).ok && !P.parse("{}", known).ok && !P.parse('{"app":"other","version":1}', known).ok, "files that are not PyStep files are refused");
+  check(!P.parse("x".repeat(100001), known).ok, "a file that is too big is refused");
+  const odd = P.parse(JSON.stringify({ app: "pystep", version: 1, done: { print: 2, math: "yes", loops: 1 }, review: { last: "<b>hi</b>", streak: -5 } }), known);
   check(odd.ok && Object.keys(odd.data.done).join() === "loops" && odd.data.review.last === "" && odd.data.review.streak === 0, "odd values are cleaned, not trusted");
-  const have = { done: { print: 1 }, coded: {}, review: { last: "2026-12-10", streak: 2 } };
-  const added = P.merge(have, { done: { print: 1, loops: 1 }, coded: { loops: 1 }, review: { last: "2026-12-18", streak: 4 } });
-  check(added === 1 && have.done.loops === 1 && have.coded.loops === 1 && have.review.streak === 4, "loading adds lessons and keeps the newer streak");
-  const keep = { done: { print: 1 }, coded: {}, review: { last: "2026-12-19", streak: 7 } };
-  P.merge(keep, { done: {}, coded: {}, review: { last: "2026-12-18", streak: 9 } });
+  const have = { done: { print: 1 }, coded: {}, bugs: {}, review: { last: "2026-12-10", streak: 2 } };
+  const added = P.merge(have, { done: { print: 1, loops: 1 }, coded: { loops: 1 }, bugs: { "typo-name": 1 }, review: { last: "2026-12-18", streak: 4 } });
+  check(added === 2 && have.bugs["typo-name"] === 1 && have.done.loops === 1 && have.coded.loops === 1 && have.review.streak === 4, "loading adds lessons and keeps the newer streak");
+  const keep = { done: { print: 1 }, coded: {}, bugs: {}, review: { last: "2026-12-19", streak: 7 } };
+  P.merge(keep, { done: {}, coded: {}, bugs: {}, review: { last: "2026-12-18", streak: 9 } });
   check(keep.done.print === 1 && keep.review.streak === 7, "loading never removes progress or a newer streak");
 
   // the buttons
@@ -64,10 +66,10 @@ const press = (w, label) => [...w.document.querySelectorAll("button")].find((b) 
   };
   await choose("this is not json");
   check(/not a PyStep/.test(w.document.querySelector(".keepnote").textContent), "a wrong file gets a clear message");
-  await choose(JSON.stringify({ app: "pystep", version: 1, done: { loops: 1, while: 1 }, coded: { loops: 1 }, review: { last: "2026-12-19", streak: 5 } }));
+  await choose(JSON.stringify({ app: "pystep", version: 1, done: { loops: 1, while: 1 }, coded: { loops: 1 }, bugs: { "typo-name": 1 }, review: { last: "2026-12-19", streak: 5 } }));
   const stored = JSON.parse(w.localStorage.getItem("pystep"));
   check(stored.done.loops === 1 && stored.done.print === 1 && stored.coded.loops === 1, "a good file adds its lessons to the saved progress");
-  check(/2 lessons were added/.test(w.document.querySelector(".keepnote").textContent), "the page says how many lessons were added");
+  check(/3 items were added/.test(w.document.querySelector(".keepnote").textContent), "the page says how many items were added");
   check(/⭐ 4 \/ /.test(w.document.querySelector(".stars").textContent), "the star count on the page is updated");
   check(stored.drafts["lesson:print"] === "secret draft", "drafts on this device are kept");
   console.log(n + " checks passed");

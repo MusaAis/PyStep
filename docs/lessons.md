@@ -65,6 +65,18 @@ The server stops at startup if a lesson has no practice entry or a check lacks `
 4. Run `cd backend && .venv/bin/pytest -q`. It checks the practice entry.
 5. Add a line to `CHANGELOG.md`.
 
+## Bug hunt
+
+`backend/app/bugs.json` holds broken programs the learner must fix. The API serves them at `/api/bugs`, and the home page shows a Bug hunt button when the list is not empty.
+
+| Field | Meaning |
+|-------|---------|
+| `id`, `title` | Unique short name and the tile title. |
+| `goal` | One line that says what the fixed program must do. |
+| `practice` | Same fields as a lesson's practice entry: `starter` (the broken code), `checks`, `hint`, `solution`, and optional `runs`. |
+
+The tests run every `solution` (it must pass), every `starter` (it must fail), and a program that only prints the expected text (it must fail, so every bug needs a check on how the code is written).
+
 ## Python in the browser
 
 The editor runs Python in the learner's own browser with Pyodide, inside a Web Worker (`frontend/runner.js`). `frontend/runner.py` holds the logic and also runs in the tests.

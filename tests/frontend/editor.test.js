@@ -10,6 +10,7 @@ const path = require("path");
 const root = path.join(__dirname, "..", "..");
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const practice = JSON.parse(read("backend/app/practice.json"));
+const bugs = JSON.parse(read("backend/app/bugs.json"));
 const lessons = JSON.parse(read("backend/app/lessons.json")).map((l) => Object.assign(l, { practice: practice[l.id] }));
 const html = read("frontend/index.html").replace(/<script src[^>]*><\/script>/g, "").replace(/<link rel="stylesheet"[^>]*>/, "");
 const dom = new JSDOM(html, { runScripts: "outside-only", url: "http://localhost/" });
@@ -41,7 +42,7 @@ class FakeWorker {
   terminate() { if (this.child) this.child.kill("SIGKILL"); this.terminated = true; }
 }
 w.Worker = FakeWorker;
-w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(lessons) });
+w.fetch = (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(/bugs/.test(u) ? JSON.parse(fs.readFileSync(path.join(root, "backend/app/bugs.json"), "utf8")) : lessons) });
 w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.confirm = () => true;
 w.eval(read("frontend/pyrun.js"));
 w.eval(read("frontend/highlight.js"));
@@ -127,6 +128,25 @@ const openLesson = (i) => d.querySelectorAll(".tile")[i].click();
   typeCode(pg, "print(2 + 3)");
   btn(pg, "Run").click();
   await until(() => pg.querySelector(".tout").textContent === "5\n", "the Playground runs any code");
+
+  // the bug hunt: broken code to fix
+  [...d.querySelectorAll("button")].find((b) => /All lessons/.test(b.textContent)).click();
+  [...d.querySelectorAll("button")].find((b) => /Bug hunt/.test(b.textContent)).click();
+  check(d.querySelectorAll(".tile").length === bugs.length && /0 of \d+ fixed/.test(d.body.textContent), "the bug hunt lists every bug");
+  d.querySelectorAll(".tile")[1].click();
+  check(w.location.hash === "#/bug/typo-name", "a bug has its own address");
+  const [fix] = editors();
+  check(fix.querySelector("textarea").value === bugs[1].practice.starter, "the bug page starts with the broken code");
+  btn(fix, "Run").click();
+  await until(() => !fix.querySelector(".terr").hidden && /NameError/.test(fix.querySelector(".terr").textContent), "running the broken code shows the error");
+  btn(fix, "Check").click();
+  await until(() => /Not yet/.test(fix.querySelector(".fb2").textContent), "broken code is not accepted");
+  typeCode(fix, bugs[1].practice.solution);
+  btn(fix, "Check").click();
+  await until(() => /Fixed/.test(fix.querySelector(".fb2").textContent), "the fixed code is accepted");
+  check(JSON.parse(w.localStorage.getItem("pystep")).bugs["typo-name"] === 1, "the fixed bug is saved");
+  d.querySelector(".b.next").click();
+  check(w.location.hash === "#/bug/text-and-number", "Next bug opens the next bug");
 
   console.log(n + " checks passed");
   process.exit(0);

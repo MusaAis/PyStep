@@ -32,7 +32,21 @@ def load_lessons() -> list[dict]:
     return lessons
 
 
+def load_bugs() -> list[dict]:
+    bugs = json.loads((BASE / "bugs.json").read_text(encoding="utf-8"))
+    ids = set()
+    for b in bugs:
+        assert b["id"] not in ids, f"duplicate bug id {b['id']}"
+        ids.add(b["id"])
+        assert b["title"] and b["goal"], f"bug {b['id']} needs a title and a goal"
+        p = b["practice"]
+        assert p["starter"] and p["hint"] and p["solution"], f"bug {b['id']} needs a starter, a hint and a solution"
+        assert p["checks"] and all({"test", "tell"} <= c.keys() for c in p["checks"]), f"bad checks in bug {b['id']}"
+    return bugs
+
+
 LESSONS = load_lessons()  # fails fast at startup if the data is broken
+BUGS = load_bugs()
 
 
 class SecurityHeaders(BaseHTTPMiddleware):
@@ -60,9 +74,13 @@ def create_app(origins: list[str] | None = None, serve_frontend: bool | None = N
     def lessons():
         return JSONResponse(LESSONS, headers={"Cache-Control": "public, max-age=300"})
 
+    @app.get("/api/bugs")
+    def bugs():
+        return JSONResponse(BUGS, headers={"Cache-Control": "public, max-age=300"})
+
     @app.get("/healthz")
     def healthz():
-        return {"status": "ok", "lessons": len(LESSONS)}
+        return {"status": "ok", "lessons": len(LESSONS), "bugs": len(BUGS)}
 
     if serve_frontend:
         app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")

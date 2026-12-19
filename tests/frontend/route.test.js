@@ -12,7 +12,7 @@ const html = fs.readFileSync(path.join(root, "frontend/index.html"), "utf8")
 function open(hash) {
   const dom = new JSDOM(html, { runScripts: "outside-only", url: "http://localhost/" + hash });
   const w = dom.window;
-  w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(lessons) });
+  w.fetch = (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(/bugs/.test(u) ? JSON.parse(fs.readFileSync(path.join(root, "backend/app/bugs.json"), "utf8")) : lessons) });
   w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.confirm = () => true;
   w.eval(fs.readFileSync(path.join(root, "frontend/app.js"), "utf8"));
   return w;
@@ -37,6 +37,16 @@ const press = (w, label) => [...w.document.querySelectorAll("button")].find((b) 
   w = open("#/review");
   await sleep(60);
   check(/Daily review/.test(title(w)), "the review link opens the review");
+  w.close();
+
+  w = open("#/bug/one-equals");
+  await sleep(60);
+  check(/One equals sign too few/.test(title(w)), "a bug link opens that bug");
+  w.close();
+
+  w = open("#/bugs");
+  await sleep(60);
+  check(/Bug hunt/.test(title(w)), "the bug list has its own address");
   w.close();
 
   w = open("#/lesson/no-such-lesson");
