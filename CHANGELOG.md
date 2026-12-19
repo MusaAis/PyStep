@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Offline use: a service worker saves the page, the lessons and Python after the first visit.
+- Python starts loading in the background (not on data saver or very slow connections), retries three times, and recovers after a failed start instead of leaving Run stuck.
 - Every page has an address (`#/lesson/loops`, `#/playground`, `#/review`), so refresh, back and shared links work.
 - Every lesson has three quiz questions, and the right answers sit in different positions.
 - Daily review page with three questions from finished lessons and a day streak.

@@ -69,7 +69,8 @@ The server stops at startup if a lesson has no practice entry or a check lacks `
 
 The editor runs Python in the learner's own browser with Pyodide, inside a Web Worker (`frontend/runner.js`). `frontend/runner.py` holds the logic and also runs in the tests.
 
-- Python downloads from jsDelivr the first time the learner presses Run (a few MB), and the browser caches it.
+- Python downloads from jsDelivr (a few MB). The page starts the download in the background when it has loaded, unless the phone asks to save data or the connection is very slow. A failed download is tried three times, and the next press of Run starts it again.
+- A service worker (`frontend/sw.js`) saves the page files, the lessons and the Python files after the first visit, so the lessons and the editor open without a connection. Change `VERSION` in `sw.js` when a page file changes.
 - `input()` asks its question under the code. The program runs again from the start with each new answer added, so a program that prints random numbers uses a fixed seed.
 - A program that runs for more than 5 seconds is stopped and the worker restarts. A program that prints more than 20000 characters is stopped.
 - Error messages name the line and add a plain-English hint.

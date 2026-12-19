@@ -130,7 +130,7 @@
     function problem(r) { // timeouts and start-up failures, shared by Run and Check
       if (r.timeout) say("⏱️ That took too long, so I stopped it. Does a loop never end? Something inside the loop must change.", "bad");
       else if (r.stopped) say("Stopped.");
-      else say("Python could not start. Check your internet connection and try again.", "bad");
+      else say("Python could not start. Check your internet connection, then press Run to try again.", "bad");
     }
 
     function exec() {
@@ -382,7 +382,14 @@
 
   fetch(((window.PYSTEP_CONFIG && window.PYSTEP_CONFIG.apiBase) || "") + "/api/lessons")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) { lessons = d; var p = location.hash.replace(/^#/, "") || "/"; current = p; render(p); })
+    .then(function (d) {
+      lessons = d;
+      var p = location.hash.replace(/^#/, "") || "/"; current = p; render(p);
+      // Start loading Python while the learner reads, so the first Run is quick.
+      var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1500); };
+      if (window.PyRun) idle(function () { PyRun.warm(); });
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("/sw.js").catch(function () {});
+    })
     .catch(function () {
       app.textContent = "";
       app.appendChild(h("p", null, "The lessons could not load. Check your internet and refresh the page."));

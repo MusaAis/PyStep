@@ -10,6 +10,7 @@
 - The page itself has a strict `Content-Security-Policy`: scripts, styles and requests from its own site only.
 - Learner code runs in a Web Worker in the learner's browser, never on the server. Only `/runner.js` has its own policy, which also allows scripts from `cdn.jsdelivr.net` and `unsafe-eval`, because Pyodide needs both to start. The worker has no page access and no stored data.
 - The Pyodide version is pinned in `runner.js`.
+- `sw.js` has its own policy that allows requests to the site and to `cdn.jsdelivr.net` only. It handles GET requests for the site and for `/pyodide/` files, and ignores every other request.
 - The frontend writes lesson text with `textContent`, so lesson data cannot inject markup.
 - The systemd unit sets `NoNewPrivileges` and `PrivateTmp`, and restarts the service after a failure.
 
