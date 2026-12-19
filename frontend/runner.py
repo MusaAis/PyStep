@@ -3,6 +3,7 @@
 This one file runs in the browser (Pyodide, started by runner.js) and in the tests (plain CPython),
 so a lesson check gives the same answer in both places.
 """
+import ast
 import builtins
 import contextlib
 import difflib
@@ -162,6 +163,35 @@ def _capture(fn, *args):
     return buf.getvalue()
 
 
+def _source_tools(src):
+    """Helpers for lesson checks that look at how the program is written, not only what it prints.
+    They read the syntax tree, so a word inside a comment or a string does not count."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        tree = None
+    nodes = list(ast.walk(tree)) if tree else []
+
+    def uses(*kinds):
+        """True when every named kind of syntax appears, for example uses('For', 'If') or uses('Mult')."""
+        return all(any(type(n).__name__ == k for n in nodes) for k in kinds)
+
+    def calls(name):
+        """True when the program calls a function or method with this name."""
+        for n in nodes:
+            if isinstance(n, ast.Call):
+                f = n.func
+                if (isinstance(f, ast.Name) and f.id == name) or (isinstance(f, ast.Attribute) and f.attr == name):
+                    return True
+        return False
+
+    def count(kind):
+        return sum(type(n).__name__ == kind for n in nodes)
+
+    consts = [n.value for n in nodes if isinstance(n, ast.Constant)]
+    return {"uses": uses, "calls": calls, "count": count, "consts": consts}
+
+
 def grade(src, practice, seed=1):
     """Run src once for each list of typed answers in practice['runs'], then test the lesson's checks."""
     for inputs in practice.get("runs") or [[]]:
@@ -171,6 +201,7 @@ def grade(src, practice, seed=1):
                     "error": r["error"], "out": r["out"]}
         env = {"__builtins__": builtins, "src": r["src"], "out": r["out"], "lines": r["out"].strip().splitlines(),
                "ns": r["ns"], "err": r["error"], "inputs": list(inputs), "needs_more": r["needs_input"], "capture": _capture}
+        env.update(_source_tools(r["src"]))
         for c in practice.get("checks", []):
             try:
                 ok = bool(eval(c["test"], dict(env)))

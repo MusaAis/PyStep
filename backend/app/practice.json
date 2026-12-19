@@ -3,7 +3,7 @@
   "starter": "print(\"Hello, world!\")\n",
   "checks": [
    {
-    "test": "'print(' in src",
+    "test": "calls('print')",
     "tell": "Use print( ) to make the parrot talk."
    },
    {
@@ -22,6 +22,10 @@
   "starter": "# Make a box called pet, then print it\n",
   "checks": [
    {
+    "test": "uses('Assign')",
+    "tell": "Make the box with = (for example pet = \"cat\")."
+   },
+   {
     "test": "isinstance(ns.get('pet'), str) and ns['pet'].strip() != ''",
     "tell": "I cannot find a box called pet with an animal inside. Try: pet = \"cat\""
    },
@@ -37,8 +41,8 @@
   "starter": "# 7 spiders, 8 legs each\n",
   "checks": [
    {
-    "test": "'*' in src",
-    "tell": "Use the star * to multiply."
+    "test": "uses('Mult')",
+    "tell": "Use the multiply sign * so Python does the maths for you."
    },
    {
     "test": "out.strip() == '56'",
@@ -52,11 +56,11 @@
   "starter": "first = \"Ada\"\nlast = \"Lovelace\"\n# Glue them together with a space between, then print\n",
   "checks": [
    {
-    "test": "'+' in src",
+    "test": "uses('Add')",
     "tell": "Glue strings together with +"
    },
    {
-    "test": "'\" \"' in src or \"' '\" in src",
+    "test": "' ' in consts",
     "tell": "Put a space between the names: \" \" (a space inside quotes)."
    },
    {
@@ -71,8 +75,12 @@
   "starter": "color = input(\"What is your favorite color? \")\n",
   "checks": [
    {
-    "test": "'input(' in src",
+    "test": "calls('input')",
     "tell": "Use input( ) to ask the question."
+   },
+   {
+    "test": "calls('print')",
+    "tell": "Use print( ) to say I like it too! after the answer."
    },
    {
     "test": "'I like it too!' in out",
@@ -91,7 +99,7 @@
   "starter": "weather = \"rain\"\nif weather == \"rain\":\n    print(\"Take an umbrella\")\nelse:\n    print(\"Wear sunglasses\")\n",
   "checks": [
    {
-    "test": "ns.get('weather') == 'sun'",
+    "test": "ns.get('weather') == 'sun' and uses('If')",
     "tell": "Change the first line so weather is \"sun\"."
    },
    {
@@ -136,7 +144,7 @@
   "starter": "for i in range(3):\n    print(\"Hooray!\")\n",
   "checks": [
    {
-    "test": "'for ' in src",
+    "test": "uses('For')",
     "tell": "Use a for loop, so you only write print once."
    },
    {
@@ -151,6 +159,10 @@
   "starter": "count = 3\nwhile count > 0:\n    print(count)\n    count = count - 1\nprint(\"Go!\")\n",
   "checks": [
    {
+    "test": "uses('While')",
+    "tell": "Keep the while loop. Change the numbers, not the kind of loop."
+   },
+   {
     "test": "out.split() == ['5', '3', '1', 'Go!']",
     "tell": "It should print 5, 3, 1 and then Go! Start count at 5 and subtract 2 each time."
    }
@@ -161,6 +173,10 @@
  "functions": {
   "starter": "def greet(name):\n    pass  # replace pass: print Good morning and the name\n\ngreet(\"Sam\")\n",
   "checks": [
+   {
+    "test": "uses('FunctionDef') and calls('greet')",
+    "tell": "Write the spell with def greet(name): and cast it by calling greet(\"Sam\")."
+   },
    {
     "test": "callable(ns.get('greet'))",
     "tell": "Teach Python a spell called greet with: def greet(name):"
@@ -192,6 +208,10 @@
  "project": {
   "starter": "secret = 7\nfor tries in range(3):\n    guess = int(input(\"Guess 1-10: \"))\n    if guess == secret:\n        print(\"You win!\")\n        break\n    else:\n        print(\"Try again\")\n",
   "checks": [
+   {
+    "test": "uses('For', 'If') and calls('input')",
+    "tell": "Keep the loop, the if and the input( ) question. Change the numbers, not the shape of the game."
+   },
    {
     "test": "ns.get('secret') != 7",
     "tell": "Change the secret number to something other than 7."

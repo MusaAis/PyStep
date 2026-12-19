@@ -43,6 +43,17 @@ Every lesson has an entry with the same `id` in `backend/app/practice.json`. The
 
 A `test` can use these names: `src` (the code), `out` (everything printed), `lines` (the printed lines), `ns` (the program's variables), `err` (the error, or `None`), `inputs`, `needs_more` (the program asked for more answers than `runs` gave) and `capture(fn, *args)` (what a function printed).
 
+Checks can also look at how the program is written. These helpers read the syntax tree, so a word in a comment or a string does not count:
+
+| Helper | Meaning |
+|--------|---------|
+| `uses('For', 'If')` | Every named kind of syntax appears. Kinds are Python `ast` names such as `While`, `FunctionDef`, `Assign`, `Add`, `Mult`. |
+| `calls('input')` | The program calls a function or method with that name. |
+| `count('Call')` | How many times a kind of syntax appears. |
+| `consts` | List of the plain values written in the code (`' ' in consts`). |
+
+A task about an idea should check the idea, not only the printed text. The tests run a program that prints the expected lines with `print()` and require it to fail.
+
 The server stops at startup if a lesson has no practice entry or a check lacks `test` or `tell`. The tests run every `solution` (it must pass) and every `starter` (it must fail).
 
 ## Add a lesson

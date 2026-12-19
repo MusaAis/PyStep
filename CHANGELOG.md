@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Lesson checks can read the program's syntax tree (`uses`, `calls`, `count`, `consts`), so printing the expected text no longer passes a task about loops, functions or input.
+- Tests that print each solution's output without using the idea and require a fail.
+- `.gitignore` skips zip archives.
+
 ## 0.2.0 - 2026-12-19
 
 - Code editor in every lesson: change the example and press Run to see the output.

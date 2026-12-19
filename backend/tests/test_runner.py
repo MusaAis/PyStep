@@ -89,3 +89,32 @@ def test_grade_reports_the_first_failed_check():
 def test_grade_stops_on_error_before_checking():
     g = runner.grade("print(oops)", PRACTICE["print"])
     assert not g["ok"] and g["error"]["kind"] == "NameError"
+
+
+def _printed_only(lesson_id):
+    """A program that prints what the solution prints but uses none of the lesson's idea."""
+    p = PRACTICE[lesson_id]
+    out = runner.run(p["solution"], (p.get("runs") or [[]])[0])["out"]
+    return "".join(f"print({line!r})\n" for line in out.splitlines())
+
+
+@pytest.mark.parametrize("lesson_id", [i for i in IDS if i != "print"])
+def test_printing_the_expected_text_is_not_enough(lesson_id):
+    g = runner.grade(_printed_only(lesson_id), PRACTICE[lesson_id])
+    assert not g["ok"], f"{lesson_id}: typing the answer into print( ) must not pass"
+
+
+def test_words_in_comments_and_strings_do_not_count_as_code():
+    p = PRACTICE["while"]
+    fake = 'print("5")\nprint("3")\nprint("1")\nprint("Go!")  # while count > 0:\n'
+    assert not runner.grade(fake, p)["ok"]
+    assert "while" in runner.grade(fake, p)["tell"]
+
+
+def test_source_tools_read_the_syntax_tree():
+    tools = runner._source_tools("for i in range(2):\n    print(i * 2)\n")
+    assert tools["uses"]("For", "Mult") and not tools["uses"]("While")
+    assert tools["calls"]("print") and tools["calls"]("range") and not tools["calls"]("input")
+    assert tools["count"]("Call") == 2 and 2 in tools["consts"]
+    broken = runner._source_tools("print(")
+    assert not broken["uses"]("Call") and not broken["calls"]("print")
