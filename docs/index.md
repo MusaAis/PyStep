@@ -4,6 +4,7 @@
 |------|---------|
 | [lessons.md](lessons.md) | Lesson file format, quiz cooldown and verification scripts |
 | [security.md](security.md) | Security model, scope and limits |
+| [deploy.md](deploy.md) | Setting up and updating the Oracle Cloud server, and the deployment check |
 
 Release notes are in [../CHANGELOG.md](../CHANGELOG.md).
 

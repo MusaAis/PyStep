@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Deployment: stricter systemd options, nginx with http to https redirect and HSTS (`nginx.https.conf`), exact dependency versions (`requirements.lock`), a step-by-step guide (`docs/deploy.md`) and `scripts/check_deploy.py` that tests a running server.
+- `ruff` lint settings (`ruff.toml`).
 - Four new lessons: files, classes, modules and a second mini project (a contact book). Each has a story, a runnable example, a checked task and three quiz questions.
 - Programs run in a private temporary folder, so lessons can write and read files safely. Lesson checks can read what was written through `files`.
 - Bug hunt: 11 broken programs to fix, each with Run, hints, a checker and an answer. Fixed bugs are saved and included in the progress file.

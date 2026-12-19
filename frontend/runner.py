@@ -71,7 +71,8 @@ def _hint(e, ns):
         name = msg.split("'")[1] if "'" in msg else ""
         close = difflib.get_close_matches(name, [k for k in ns if not k.startswith("__")] + dir(builtins), 1, 0.6)
         tip = " Did you mean '" + close[0] + "'?" if close else ""
-        return "Python does not know the word '" + name + "'." + tip + " Check the spelling, and make sure the box was created before you use it."
+        return ("Python does not know the word '" + name + "'." + tip
+                + " Check the spelling, and make sure the box was created before you use it.")
     if kind == "TypeError":
         if "concatenate" in msg or "unsupported operand" in msg:
             return "You cannot mix text and numbers with +. Use str( ) to turn a number into text, or int( ) to turn text into a number."
@@ -219,7 +220,8 @@ def grade(src, practice, seed=1):
             return {"ok": False, "tell": "Your program stopped with an error, so I could not check it yet. Fix the error first.",
                     "error": r["error"], "out": r["out"]}
         env = {"__builtins__": builtins, "src": r["src"], "out": r["out"], "lines": r["out"].strip().splitlines(),
-               "ns": r["ns"], "files": r["files"], "err": r["error"], "inputs": list(inputs), "needs_more": r["needs_input"], "capture": _capture}
+               "ns": r["ns"], "files": r["files"], "err": r["error"], "inputs": list(inputs),
+               "needs_more": r["needs_input"], "capture": _capture}
         env.update(_source_tools(r["src"]))
         for c in practice.get("checks", []):
             try:

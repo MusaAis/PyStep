@@ -10,8 +10,21 @@ WorkingDirectory=/home/ubuntu/PyStep/backend
 ExecStart=/home/ubuntu/PyStep/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8006 --proxy-headers
 Restart=always
 RestartSec=3
+
+# The server only reads its own folder and answers requests, so it gets very little else.
 NoNewPrivileges=true
 PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
 
 [Install]
 WantedBy=multi-user.target

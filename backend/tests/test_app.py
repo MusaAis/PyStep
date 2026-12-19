@@ -1,5 +1,5 @@
+from app.main import BUGS, LESSONS, create_app
 from fastapi.testclient import TestClient
-from app.main import create_app, LESSONS, BUGS
 
 c = TestClient(create_app(origins=[], serve_frontend=False))
 
@@ -11,7 +11,7 @@ def test_health():
 
 def test_lessons_shape_and_unique_ids():
     data = c.get("/api/lessons").json()
-    assert len(data) == 17 and len({l["id"] for l in data}) == 17
+    assert len(data) == 17 and len({x["id"] for x in data}) == 17
     for ls in data:
         assert {"id", "emoji", "title", "story", "code", "output", "remember", "challenge", "quiz", "practice"} <= ls.keys()
         assert len(ls["quiz"]) >= 3
@@ -60,3 +60,10 @@ def test_right_answer_is_not_a_giveaway_by_length():
     )
     total = sum(len(ls["quiz"]) for ls in LESSONS)
     assert longest <= total * 0.4, f"the right answer is the longest in {longest} of {total} questions"
+
+
+def test_bugs_are_served():
+    data = c.get("/api/bugs").json()
+    assert len(data) == len(BUGS) >= 10
+    assert all({"id", "title", "goal", "practice"} <= b.keys() and b["practice"]["starter"] for b in data)
+    assert c.get("/healthz").json()["bugs"] == len(BUGS)
