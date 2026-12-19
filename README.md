@@ -8,7 +8,7 @@
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
 </p>
 
-PyStep is a web course that teaches Python from zero with short stories, example code and quizzes.
+PyStep is a web course that teaches Python from zero with short stories, a code editor that runs in the browser, and quizzes.
 Each lesson explains one idea with an everyday comparison, so a beginner can understand it and remember it.
 
 **Demo:** [pystep-one.vercel.app](https://pystep-one.vercel.app)
@@ -17,7 +17,8 @@ Each lesson explains one idea with an everyday comparison, so a beginner can und
 
 - Many beginners stop when an explanation assumes knowledge they do not have yet.
 - Every lesson uses one everyday comparison, such as a variable as a labeled box.
-- Every example shows the code and the exact output it prints.
+- Every example shows the code and the exact output it prints, and the learner can change it and run it.
+- Every lesson has a Your turn task. The learner types code, runs it, answers `input()` questions in the page, and presses Check my work.
 - Every lesson ends with a one-line rule to memorize.
 - A wrong quiz answer starts a cooldown that sends the learner back to read the lesson.
 
@@ -46,9 +47,10 @@ Details: [docs/lessons.md](docs/lessons.md)
 <p align="center"><img src="assets/architecture.svg" alt="Browser to Vercel to nginx to FastAPI to the lessons file"></p>
 
 - The frontend is static HTML, CSS and JavaScript hosted on Vercel.
+- Learner code runs in the learner's browser with Pyodide in a Web Worker. Nothing a learner types reaches the server.
 - Vercel forwards requests under `/api` to the API server, so the browser talks to one site.
 - nginx on an Oracle Cloud Ubuntu server terminates HTTPS and passes requests to FastAPI.
-- FastAPI returns the lessons from one JSON file and stores nothing.
+- FastAPI returns the lessons and their practice tasks from two JSON files and stores nothing.
 - Progress is saved in the learner's browser local storage.
 
 Details: [docs/index.md](docs/index.md)
@@ -60,6 +62,7 @@ Details: [docs/index.md](docs/index.md)
 | Language | Python | 3.12 |
 | API | FastAPI, uvicorn | 0.168, 0.58 |
 | Frontend | HTML, CSS, JavaScript, no framework | n/a |
+| Python in the browser | Pyodide | 0.27.7 |
 | Server | nginx, certbot, systemd | Ubuntu packages |
 | Hosting | Vercel, Oracle Cloud, DuckDNS | n/a |
 | Tests | pytest, jsdom, GitHub Actions | 9.2, 26.1, n/a |
@@ -77,7 +80,7 @@ Details: [docs/index.md](docs/index.md)
    Open `http://127.0.0.1:8000` and see 13 lesson tiles.
 
 2. Run the checks: `.venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest -q`.
-   See `6 passed`.
+   See `31 passed`.
 3. Run `python3 ../scripts/verify_lessons.py` from `backend/`. See `13 of 13 lesson examples match`.
 
 ## Security model
@@ -85,7 +88,7 @@ Details: [docs/index.md](docs/index.md)
 - The API is read-only. It answers GET requests and stores nothing.
 - The system has no accounts, passwords or personal data.
 - nginx serves HTTPS with a Let's Encrypt certificate and limits each address to 10 requests per second.
-- The frontend sends a content security policy that blocks scripts from other origins.
+- The page sends a content security policy that blocks scripts from other origins. Learner code runs only inside a Web Worker in the learner's own browser.
 - Browser origins that are not on the allow list receive no cross-origin permission.
 - The service runs under systemd with no new privileges and restarts after a failure.
 
@@ -95,6 +98,7 @@ Scope and limits: [docs/security.md](docs/security.md)
 
 - More lessons: files, classes and modules.
 - A fix-the-bug exercise type.
+- Syntax colors in the editor.
 - Optional accounts that keep progress across devices.
 
 Details: [docs/index.md](docs/index.md)

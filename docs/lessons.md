@@ -5,10 +5,10 @@
 Every lesson has the same parts, in this order.
 
 1. Story: one everyday comparison for the idea.
-2. Code: a short example.
+2. Code: a short example the learner can edit and run.
 3. Output: the exact text the example prints.
 4. Remember: a one-line rule.
-5. Your turn: a small task for the learner to try in a Python editor.
+5. Your turn: a small task. The learner types code in a built-in editor, runs it, and presses Check my work.
 6. Quiz: one multiple-choice question with an explanation of the right answer.
 
 ## File format
@@ -29,11 +29,38 @@ Lessons live in `backend/app/lessons.json`. The file is a list of objects with t
 The server checks the file at startup. It stops if an `id` repeats, if `options` has fewer than two entries, or if `answer` is out of range.
 The browser shuffles the options for each learner.
 
+## Practice file
+
+Every lesson has an entry with the same `id` in `backend/app/practice.json`. The server merges it into the lesson as `practice`.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `starter` | string | Code the editor starts with. It must not pass the checks. |
+| `checks` | list | Each item has `test` (a Python expression) and `tell` (the message shown when the test is false). Checks run in order and the first failure is shown. |
+| `runs` | list of lists | Optional. Each inner list holds the typed answers for one run of the program. The default is one run with no answers. |
+| `allow_error` | boolean | Optional. Set it when the task is to cause an error. Checks can then read `err`. |
+| `hint`, `solution` | string | Shown by the Hint and Show an answer buttons. |
+
+A `test` can use these names: `src` (the code), `out` (everything printed), `lines` (the printed lines), `ns` (the program's variables), `err` (the error, or `None`), `inputs`, `needs_more` (the program asked for more answers than `runs` gave) and `capture(fn, *args)` (what a function printed).
+
+The server stops at startup if a lesson has no practice entry or a check lacks `test` or `tell`. The tests run every `solution` (it must pass) and every `starter` (it must fail).
+
 ## Add a lesson
 
 1. Copy an existing object in `lessons.json` and give it a new `id`.
-2. Run `python3 scripts/verify_lessons.py`. It runs each example and compares it with `output`.
-3. Add a line to `CHANGELOG.md`.
+2. Add a practice entry with the same `id` in `practice.json`.
+3. Run `python3 scripts/verify_lessons.py`. It runs each example and compares it with `output`.
+4. Run `cd backend && .venv/bin/pytest -q`. It checks the practice entry.
+5. Add a line to `CHANGELOG.md`.
+
+## Python in the browser
+
+The editor runs Python in the learner's own browser with Pyodide, inside a Web Worker (`frontend/runner.js`). `frontend/runner.py` holds the logic and also runs in the tests.
+
+- Python downloads from jsDelivr the first time the learner presses Run (a few MB), and the browser caches it.
+- `input()` asks its question under the code. The program runs again from the start with each new answer added, so a program that prints random numbers uses a fixed seed.
+- A program that runs for more than 5 seconds is stopped and the worker restarts. A program that prints more than 20000 characters is stopped.
+- Error messages name the line and add a plain-English hint.
 
 ## Quiz cooldown
 
@@ -45,6 +72,6 @@ Change the values in `COOLDOWNS` in `frontend/app.js`.
 
 | Command | Result |
 |---------|--------|
-| `cd backend && .venv/bin/pytest -q` | API tests |
+| `cd backend && .venv/bin/pytest -q` | API tests, sandbox tests, and every practice task |
 | `python3 scripts/verify_lessons.py` | Every lesson example matches its shown output |
-| `cd tests/frontend && npm install && npm test` | Quiz flow in a simulated browser |
+| `cd tests/frontend && npm install && npm test` | Quiz flow, editor, input(), errors, checker and time limit in a simulated browser (needs `python3`) |

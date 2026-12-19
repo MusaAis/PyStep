@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 - 2026-12-19
+
+- Code editor in every lesson: change the example and press Run to see the output.
+- Your turn tasks with a Python editor, quick keys for phones, Check my work, hints and an answer after two tries.
+- `input()` works in the page: the program asks its question and waits for the learner to type.
+- Error messages name the line and explain the problem in plain English.
+- Playground page for free coding.
+- A program that never ends is stopped after 5 seconds and the page keeps working.
+- Python runs in the browser with Pyodide in a Web Worker. Learner code never reaches the server.
+- New `backend/app/practice.json` with one task per lesson, merged into the lessons by the API.
+- Content security policy now applies to the page, and a separate one to `runner.js`.
+- Tests: sandbox tests, every practice solution passes and every starter fails, editor flow in a simulated browser.
+
 ## 0.1.0 - 2026-12-19
 
 - 13 lessons with a story, code, output, memory rule and quiz.

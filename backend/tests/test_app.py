@@ -13,7 +13,7 @@ def test_lessons_shape_and_unique_ids():
     data = c.get("/api/lessons").json()
     assert len(data) == 13 and len({l["id"] for l in data}) == 13
     for ls in data:
-        assert {"id", "emoji", "title", "story", "code", "output", "remember", "challenge", "quiz"} <= ls.keys()
+        assert {"id", "emoji", "title", "story", "code", "output", "remember", "challenge", "quiz", "practice"} <= ls.keys()
         assert 0 <= ls["quiz"]["answer"] < len(ls["quiz"]["options"])
 
 
@@ -41,3 +41,4 @@ def test_frontend_served_for_local_use():
     assert r.status_code == 200 and "PyStep" in r.text
     assert c3.get("/api/lessons").status_code == 200
     assert c3.get("/app.js").status_code == 200
+    assert all(c3.get(f"/{f}").status_code == 200 for f in ("runner.py", "runner.js", "pyrun.js"))

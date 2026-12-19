@@ -1,0 +1,216 @@
+{
+ "print": {
+  "starter": "print(\"Hello, world!\")\n",
+  "checks": [
+   {
+    "test": "'print(' in src",
+    "tell": "Use print( ) to make the parrot talk."
+   },
+   {
+    "test": "out.strip() != ''",
+    "tell": "Nothing was printed. Put your words inside print( ) and quotes."
+   },
+   {
+    "test": "'Hello, world!' not in out",
+    "tell": "Replace the words inside the quotes with your own name."
+   }
+  ],
+  "hint": "Delete Hello, world! but keep the quotes. Type your name between them.",
+  "solution": "print(\"My name is Ada\")\n"
+ },
+ "variables": {
+  "starter": "# Make a box called pet, then print it\n",
+  "checks": [
+   {
+    "test": "isinstance(ns.get('pet'), str) and ns['pet'].strip() != ''",
+    "tell": "I cannot find a box called pet with an animal inside. Try: pet = \"cat\""
+   },
+   {
+    "test": "out.strip() == ns['pet']",
+    "tell": "Now print the box. Write print(pet) on the last line."
+   }
+  ],
+  "hint": "Two lines: put the animal in the box with =, then print the box name (no quotes around pet).",
+  "solution": "pet = \"lion\"\nprint(pet)\n"
+ },
+ "math": {
+  "starter": "# 7 spiders, 8 legs each\n",
+  "checks": [
+   {
+    "test": "'*' in src",
+    "tell": "Use the star * to multiply."
+   },
+   {
+    "test": "out.strip() == '56'",
+    "tell": "It should print 56. Write print(7 * 8)."
+   }
+  ],
+  "hint": "Times is a star: 7 * 8. Put it inside print( ).",
+  "solution": "print(7 * 8)\n"
+ },
+ "strings": {
+  "starter": "first = \"Ada\"\nlast = \"Lovelace\"\n# Glue them together with a space between, then print\n",
+  "checks": [
+   {
+    "test": "'+' in src",
+    "tell": "Glue strings together with +"
+   },
+   {
+    "test": "'\" \"' in src or \"' '\" in src",
+    "tell": "Put a space between the names: \" \" (a space inside quotes)."
+   },
+   {
+    "test": "len(out.split()) >= 2",
+    "tell": "Print the glued name with print( )."
+   }
+  ],
+  "hint": "print(first + \" \" + last) glues three pieces: the first name, a space, the last name.",
+  "solution": "first = \"Ada\"\nlast = \"Lovelace\"\nprint(first + \" \" + last)\n"
+ },
+ "input": {
+  "starter": "color = input(\"What is your favorite color? \")\n",
+  "checks": [
+   {
+    "test": "'input(' in src",
+    "tell": "Use input( ) to ask the question."
+   },
+   {
+    "test": "'I like it too!' in out",
+    "tell": "After the answer, print: I like it too!"
+   }
+  ],
+  "hint": "Add one more line under the input line: print(\"I like it too!\")",
+  "solution": "color = input(\"What is your favorite color? \")\nprint(\"I like it too!\")\n",
+  "runs": [
+   [
+    "blue"
+   ]
+  ]
+ },
+ "if-else": {
+  "starter": "weather = \"rain\"\nif weather == \"rain\":\n    print(\"Take an umbrella\")\nelse:\n    print(\"Wear sunglasses\")\n",
+  "checks": [
+   {
+    "test": "ns.get('weather') == 'sun'",
+    "tell": "Change the first line so weather is \"sun\"."
+   },
+   {
+    "test": "out.strip() == 'Wear sunglasses'",
+    "tell": "With sun, the else part should print Wear sunglasses."
+   }
+  ],
+  "hint": "Only the first line changes: weather = \"sun\".",
+  "solution": "weather = \"sun\"\nif weather == \"rain\":\n    print(\"Take an umbrella\")\nelse:\n    print(\"Wear sunglasses\")\n"
+ },
+ "lists": {
+  "starter": "# Put 3 friends inside the square brackets\nfriends = [ ]\n",
+  "checks": [
+   {
+    "test": "any(isinstance(v, list) and len(v) == 3 for k, v in ns.items() if not k.startswith('__'))",
+    "tell": "Make a list with exactly 3 friends inside [ ], separated by commas."
+   },
+   {
+    "test": "any(isinstance(v, list) and len(v) == 3 and out.strip() == str(v[1]) for k, v in ns.items() if not k.startswith('__'))",
+    "tell": "Print the second friend. Counting starts at 0, so it is number 1: print(friends[1])"
+   }
+  ],
+  "hint": "The second item is number 1. Write friends[1] inside print( ).",
+  "solution": "friends = [\"Ali\", \"Zoe\", \"Maya\"]\nprint(friends[1])\n"
+ },
+ "dictionaries": {
+  "starter": "# Make a book with a title and an author, then print the title\nbook = { }\n",
+  "checks": [
+   {
+    "test": "any(isinstance(v, dict) and 'title' in v and 'author' in v for v in ns.values())",
+    "tell": "Make a dictionary with two keys: \"title\" and \"author\"."
+   },
+   {
+    "test": "any(isinstance(v, dict) and 'title' in v and out.strip() == str(v['title']) for v in ns.values())",
+    "tell": "Print only the title. Look it up with book[\"title\"]."
+   }
+  ],
+  "hint": "Each item is key: value, separated by commas, like {\"title\": \"...\", \"author\": \"...\"}.",
+  "solution": "book = {\"title\": \"Things Fall Apart\", \"author\": \"Chinua Achebe\"}\nprint(book[\"title\"])\n"
+ },
+ "loops": {
+  "starter": "for i in range(3):\n    print(\"Hooray!\")\n",
+  "checks": [
+   {
+    "test": "'for ' in src",
+    "tell": "Use a for loop, so you only write print once."
+   },
+   {
+    "test": "lines == ['Hooray!'] * 5",
+    "tell": "It should print Hooray! exactly 5 times. Change the number inside range( )."
+   }
+  ],
+  "hint": "range(3) repeats 3 times. How many do you want?",
+  "solution": "for i in range(5):\n    print(\"Hooray!\")\n"
+ },
+ "while": {
+  "starter": "count = 3\nwhile count > 0:\n    print(count)\n    count = count - 1\nprint(\"Go!\")\n",
+  "checks": [
+   {
+    "test": "out.split() == ['5', '3', '1', 'Go!']",
+    "tell": "It should print 5, 3, 1 and then Go! Start count at 5 and subtract 2 each time."
+   }
+  ],
+  "hint": "Two changes: the first line, and the number you subtract inside the loop.",
+  "solution": "count = 5\nwhile count > 0:\n    print(count)\n    count = count - 2\nprint(\"Go!\")\n"
+ },
+ "functions": {
+  "starter": "def greet(name):\n    pass  # replace pass: print Good morning and the name\n\ngreet(\"Sam\")\n",
+  "checks": [
+   {
+    "test": "callable(ns.get('greet'))",
+    "tell": "Teach Python a spell called greet with: def greet(name):"
+   },
+   {
+    "test": "'Good morning' in capture(ns['greet'], 'Zoe') and 'Zoe' in capture(ns['greet'], 'Zoe')",
+    "tell": "greet should print Good morning and the name it receives."
+   },
+   {
+    "test": "'Good morning' in out",
+    "tell": "Cast the spell: call greet(\"Sam\") at the bottom."
+   }
+  ],
+  "hint": "Inside the function: print(\"Good morning\", name)",
+  "solution": "def greet(name):\n    print(\"Good morning\", name)\n\ngreet(\"Sam\")\n"
+ },
+ "errors": {
+  "starter": "print(\"Hello\")\n",
+  "checks": [
+   {
+    "test": "err is not None and err['kind'] == 'NameError'",
+    "tell": "Python ran it with no problem. Misspell print (try prnt) and run it again."
+   }
+  ],
+  "hint": "Change print to prnt, then press Run and read the message.",
+  "solution": "prnt(\"Hello\")\n",
+  "allow_error": true
+ },
+ "project": {
+  "starter": "secret = 7\nfor tries in range(3):\n    guess = int(input(\"Guess 1-10: \"))\n    if guess == secret:\n        print(\"You win!\")\n        break\n    else:\n        print(\"Try again\")\n",
+  "checks": [
+   {
+    "test": "ns.get('secret') != 7",
+    "tell": "Change the secret number to something other than 7."
+   },
+   {
+    "test": "out.count('Try again') == 5 and not needs_more",
+    "tell": "Give the player exactly 5 tries. Change the number inside range( )."
+   }
+  ],
+  "hint": "Two small changes: the secret, and range(3) becomes range(5).",
+  "solution": "secret = 3\nfor tries in range(5):\n    guess = int(input(\"Guess 1-10: \"))\n    if guess == secret:\n        print(\"You win!\")\n        break\n    else:\n        print(\"Try again\")\n",
+  "runs": [
+   [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  ]
+ }
+}

@@ -35,3 +35,25 @@ button.b.alt{background:transparent;color:var(--ink);border:2px solid var(--line
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+[hidden]{display:none!important}
+.ed{margin:8px 0}
+.code-in{display:block;width:100%;background:var(--code);color:var(--code-ink);border:2px solid transparent;border-radius:12px;padding:12px 14px;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto;resize:vertical}
+.code-in:focus-visible,.tinput:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.keys{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:2px}
+.key{flex:none;min-width:42px;padding:8px 10px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;font:16px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.eb{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.eb.go{background:var(--pri);color:var(--pri-ink);border-color:transparent}
+.eb.ok{border-color:var(--ok);color:var(--ok)}
+.eb:disabled{opacity:.5;cursor:not-allowed}
+.term{margin-top:8px;background:var(--code);border-radius:12px;padding:10px 14px}
+.tout{margin:0;padding:0;background:none;color:#b8f3d2;white-space:pre-wrap;word-break:break-word;overflow:visible}
+.terr{margin-top:8px;color:#ffb4b4}
+.ecode{margin:6px 0;padding:6px 10px;background:rgba(255,255,255,.08);color:#fff}
+.ehint{margin-top:4px;color:#ffe08a}
+.tin{display:flex;gap:8px;align-items:center;margin-top:8px}
+.caret{color:#b8f3d2;font:700 18px ui-monospace,Menlo,Consolas,monospace}
+.tinput{flex:1;min-width:0;background:#1d1730;color:#f4eeff;border:2px solid var(--pri);border-radius:10px;padding:8px 10px;font:16px ui-monospace,Menlo,Consolas,monospace}
+.fb2{min-height:1.4em;margin-top:8px;font-weight:700}
+.fb2.ok{color:var(--ok)}.fb2.bad{color:var(--bad)}
+.help{margin-top:8px;padding:8px 12px;border-left:6px solid var(--warn);background:rgba(245,179,1,.14);border-radius:8px}
+.help pre{margin:6px 0 0}

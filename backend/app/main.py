@@ -15,6 +15,7 @@ FRONTEND = BASE.parent.parent / "frontend"
 
 def load_lessons() -> list[dict]:
     lessons = json.loads((BASE / "lessons.json").read_text(encoding="utf-8"))
+    practice = json.loads((BASE / "practice.json").read_text(encoding="utf-8"))
     ids = set()
     for ls in lessons:
         q = ls["quiz"]
@@ -22,6 +23,10 @@ def load_lessons() -> list[dict]:
         ids.add(ls["id"])
         assert len(q["options"]) >= 2, f"lesson {ls['id']} needs 2+ options"
         assert 0 <= q["answer"] < len(q["options"]), f"bad answer index in lesson {ls['id']}"
+        p = practice[ls["id"]]  # every lesson needs a hands-on task
+        assert p["checks"] and all({"test", "tell"} <= c.keys() for c in p["checks"]), f"bad checks in lesson {ls['id']}"
+        ls["practice"] = p
+    assert set(practice) == ids, "practice.json and lessons.json list different lessons"
     return lessons
 
 

@@ -1,15 +1,19 @@
 "use strict";
 (function () {
   var COOLDOWNS = [5, 8, 12, 15]; // seconds after the 1st, 2nd, 3rd, 4th+ wrong answer
+  var KEYS = ["Tab", "\"", "(", ")", ":", "=", "[", "]", "{", "}", "#"]; // quick keys for phone keyboards
+  var PLAYGROUND = "# Type any Python here, then press Run\nname = input(\"What is your name? \")\nprint(\"Hello,\", name)\n";
   var app = document.getElementById("app");
   var lessons = [];
-  var progress = { done: {} };
+  var progress = { done: {}, coded: {}, drafts: {} };
   var timer = null;
 
   try {
     var saved = JSON.parse(localStorage.getItem("pystep") || "null");
     if (saved && saved.done) progress = saved;
   } catch (e) {}
+  progress.coded = progress.coded || {};
+  progress.drafts = progress.drafts || {};
   function save() { try { localStorage.setItem("pystep", JSON.stringify(progress)); } catch (e) {} }
 
   function h(tag, cls, text) {
@@ -18,12 +22,160 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function clear() { if (timer) { clearInterval(timer); timer = null; } app.textContent = ""; }
+  function clear() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (window.PyRun) PyRun.stop();
+    app.textContent = "";
+  }
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
+  }
+
+  // A code box the learner can edit and run. o: { code, label, keys, draftKey, practice, onPass }
+  function editor(o) {
+    var box = h("div", "ed");
+    var ta = h("textarea", "code-in");
+    ta.value = (o.draftKey && progress.drafts[o.draftKey]) || o.code;
+    ta.spellcheck = false;
+    ["autocapitalize", "autocorrect", "autocomplete"].forEach(function (a) { ta.setAttribute(a, "off"); });
+    ta.setAttribute("wrap", "off");
+    ta.setAttribute("aria-label", o.label || "Python code editor");
+    box.appendChild(ta);
+
+    var inputs = [], busy = false, runId = 0, fails = 0, escaped = false, draftTimer = null;
+    function fit() {
+      ta.rows = Math.max(3, Math.min(18, ta.value.split("\n").length + 1));
+    }
+    function insert(text) {
+      ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end");
+      ta.dispatchEvent(new Event("input"));
+    }
+    ta.addEventListener("input", function () {
+      fit();
+      if (!o.draftKey) return;
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(function () { progress.drafts[o.draftKey] = ta.value; save(); }, 600);
+    });
+    ta.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); runB.click(); return; }
+      if (ev.key === "Tab" && !ev.shiftKey && !escaped) { ev.preventDefault(); insert("    "); return; }
+      escaped = ev.key === "Escape"; // Esc then Tab moves on to the next control
+      if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) {
+        var v = ta.value, s = ta.selectionStart, line = v.slice(v.lastIndexOf("\n", s - 1) + 1, s);
+        var indent = /^ */.exec(line)[0] + (/:\s*$/.test(line) ? "    " : "");
+        ev.preventDefault(); insert("\n" + indent);
+      }
+    });
+    fit();
+
+    if (o.keys) {
+      var kb = h("div", "keys");
+      KEYS.forEach(function (k) {
+        var b = h("button", "key", k);
+        b.type = "button";
+        b.setAttribute("aria-label", k === "Tab" ? "Insert 4 spaces" : "Insert " + k);
+        b.addEventListener("mousedown", function (ev) { ev.preventDefault(); }); // keep the keyboard open
+        b.onclick = function () { ta.focus(); insert(k === "Tab" ? "    " : k); };
+        kb.appendChild(b);
+      });
+      box.appendChild(kb);
+    }
+
+    var bar = h("div", "row");
+    var runB = h("button", "eb go", "▶ Run");
+    var checkB = o.practice ? h("button", "eb ok", "✅ Check my work") : null;
+    var stopB = h("button", "eb", "■ Stop"); stopB.hidden = true;
+    var resetB = h("button", "eb", "↺ Start again");
+    var hintB = o.practice ? h("button", "eb", "💡 Hint") : null;
+    var ansB = o.practice ? h("button", "eb", "👀 Show an answer") : null;
+    if (ansB) ansB.hidden = true;
+    [runB, checkB, stopB, resetB, hintB, ansB].forEach(function (b) { if (b) { b.type = "button"; bar.appendChild(b); } });
+    box.appendChild(bar);
+
+    var st = h("div", "fb2"); st.setAttribute("role", "status"); st.setAttribute("aria-live", "polite");
+    var help = h("div", "help"); help.hidden = true;
+    var term = h("div", "term"); term.hidden = true;
+    var tout = h("pre", "tout");
+    var perr = h("div", "terr"); perr.hidden = true;
+    var tin = h("div", "tin"); tin.hidden = true;
+    var inp = h("input", "tinput");
+    inp.type = "text"; inp.setAttribute("aria-label", "Type your answer here");
+    ["autocapitalize", "autocorrect", "autocomplete"].forEach(function (a) { inp.setAttribute(a, "off"); });
+    inp.setAttribute("enterkeyhint", "send");
+    var sendB = h("button", "eb go", "Send ↵"); sendB.type = "button";
+    tin.appendChild(h("span", "caret", "›")); tin.appendChild(inp); tin.appendChild(sendB);
+    term.appendChild(tout); term.appendChild(perr); term.appendChild(tin);
+    box.appendChild(term); box.appendChild(st); box.appendChild(help);
+
+    function setBusy(v) {
+      busy = v; runB.disabled = v; stopB.hidden = !v;
+      [checkB, resetB, hintB, ansB].forEach(function (b) { if (b) b.disabled = v; });
+    }
+    function say(text, cls) { st.className = "fb2" + (cls ? " " + cls : ""); st.textContent = text; }
+    function showError(e) {
+      perr.hidden = false; perr.textContent = "";
+      perr.appendChild(h("b", null, "⚠️ " + e.kind + (e.line ? " on line " + e.line : "")));
+      if (e.code) perr.appendChild(h("pre", "ecode", e.code));
+      if (e.message) perr.appendChild(h("div", null, "Python says: " + e.message));
+      if (e.hint) perr.appendChild(h("div", "ehint", "💡 " + e.hint));
+    }
+    function problem(r) { // timeouts and start-up failures, shared by Run and Check
+      if (r.timeout) say("⏱️ That took too long, so I stopped it. Does a loop never end? Something inside the loop must change.", "bad");
+      else if (r.stopped) say("Stopped.");
+      else say("Python could not start. Check your internet connection and try again.", "bad");
+    }
+
+    function exec() {
+      var me = ++runId;
+      term.hidden = false; tout.textContent = ""; perr.hidden = true; tin.hidden = true; say("");
+      setBusy(true);
+      PyRun.run(ta.value, inputs.slice(), function (s) { if (me === runId) tout.textContent += s; }, function (t) { if (me === runId) say(t); })
+        .then(function (r) {
+          if (me !== runId) return;
+          setBusy(false);
+          if (r.fatal || r.timeout || r.stopped) return problem(r);
+          if (r.error) { say(""); return showError(r.error); }
+          if (r.needs_input) { say("The program is asking you a question. Type your answer below."); tin.hidden = false; inp.value = ""; inp.focus(); return; }
+          say(r.note || "✔ The program finished.", r.note ? "" : "ok");
+        });
+    }
+    runB.onclick = function () { if (busy) return; inputs = []; exec(); };
+    function answer() { if (busy || tin.hidden) return; inputs.push(inp.value); exec(); }
+    sendB.onclick = answer;
+    inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); answer(); } });
+    stopB.onclick = function () { runId++; PyRun.stop(); setBusy(false); tin.hidden = true; say("Stopped."); };
+    resetB.onclick = function () {
+      runId++; inputs = []; ta.value = o.code; fit(); term.hidden = true; help.hidden = true; say("");
+      if (o.draftKey) { delete progress.drafts[o.draftKey]; save(); }
+    };
+
+    if (o.practice) {
+      var p = o.practice;
+      checkB.onclick = function () {
+        if (busy) return;
+        setBusy(true); say("Checking…"); help.hidden = true;
+        PyRun.grade(ta.value, p, function (t) { say(t); }).then(function (r) {
+          setBusy(false);
+          if (r.fatal || r.timeout || r.stopped) return problem(r);
+          if (r.ok) { say("🎉 Correct! You wrote real Python. Now try the quiz below.", "ok"); if (o.onPass) o.onPass(); return; }
+          fails++;
+          say("Not yet: " + r.tell, "bad");
+          term.hidden = false; tout.textContent = r.out || ""; tin.hidden = true; perr.hidden = true;
+          if (r.error) showError(r.error);
+          if (fails >= 2) ansB.hidden = false;
+        });
+      };
+      hintB.onclick = function () { help.hidden = false; help.textContent = "💡 " + p.hint; };
+      ansB.onclick = function () {
+        help.hidden = false; help.textContent = "";
+        help.appendChild(h("div", "label", "One possible answer"));
+        help.appendChild(h("pre", null, p.solution));
+      };
+    }
+    return box;
   }
 
   function home() {
@@ -33,7 +185,7 @@
     top.appendChild(h("h1", null, "🐍 PyStep"));
     top.appendChild(h("span", "stars", "⭐ " + n + " / " + lessons.length));
     app.appendChild(top);
-    app.appendChild(h("p", null, "Pick a lesson. Each one has a simple story, an example, a memory trick, and a quiz. Do them in order!"));
+    app.appendChild(h("p", null, "Pick a lesson. Each one has a simple story, an example you can run, a memory trick, a coding task, and a quiz. Do them in order!"));
     var bar = h("div", "bar"), fill = h("i");
     fill.style.width = (lessons.length ? n / lessons.length * 100 : 0) + "%";
     bar.appendChild(fill); app.appendChild(bar);
@@ -44,16 +196,29 @@
       b.appendChild(h("span", "e", ls.emoji));
       b.appendChild(h("b", null, (i + 1) + ". " + ls.title));
       b.appendChild(document.createElement("br"));
-      b.appendChild(h("small", null, done ? "⭐ Done" : "Not yet"));
+      b.appendChild(h("small", null, (done ? "⭐ Done" : "Not yet") + (progress.coded[ls.id] ? " · 💻 Coded" : "")));
       b.onclick = function () { lesson(i); };
       map.appendChild(b);
     });
     app.appendChild(map);
+    var row = h("div", "row");
+    var pg = h("button", "b", "🧪 Playground"); pg.onclick = playground; row.appendChild(pg);
     var rs = h("button", "b alt", "Start over");
     rs.onclick = function () {
-      if (window.confirm("Erase all your stars and start over?")) { progress = { done: {} }; save(); home(); }
+      if (window.confirm("Erase all your stars and start over?")) { progress = { done: {}, coded: {}, drafts: {} }; save(); home(); }
     };
-    app.appendChild(rs);
+    row.appendChild(rs);
+    app.appendChild(row);
+  }
+
+  function playground() {
+    clear(); window.scrollTo(0, 0);
+    var bk = h("button", "b alt", "← All lessons"); bk.onclick = home; app.appendChild(bk);
+    var c = h("div", "card");
+    c.appendChild(h("h2", null, "🧪 Playground"));
+    c.appendChild(h("p", null, "Write any Python you like and press Run. When your program uses input(), it will ask you the question right here."));
+    c.appendChild(editor({ code: PLAYGROUND, keys: true, draftKey: "playground", label: "Playground code editor" }));
+    app.appendChild(c);
   }
 
   function lesson(i) {
@@ -64,8 +229,8 @@
     var c1 = h("div", "card");
     c1.appendChild(h("h2", null, ls.emoji + " " + (i + 1) + ". " + ls.title));
     c1.appendChild(h("p", "story", ls.story));
-    c1.appendChild(h("div", "label", "Code"));
-    c1.appendChild(h("pre", null, ls.code));
+    c1.appendChild(h("div", "label", "Code (you can change it and press Run)"));
+    c1.appendChild(editor({ code: ls.code, label: "Example code" }));
     c1.appendChild(h("div", "label", "What the computer shows"));
     c1.appendChild(h("div", "out", ls.output));
     var tip = h("p", "tip"); tip.id = "tip";
@@ -75,6 +240,11 @@
     c1.appendChild(tip);
     var ch = h("p"); ch.appendChild(h("span", null, "🎯 ")); ch.appendChild(h("b", null, "Your turn: "));
     ch.appendChild(document.createTextNode(ls.challenge)); c1.appendChild(ch);
+    var pr = ls.practice || null; // older servers send no practice data: the box is then a blank editor
+    c1.appendChild(editor({
+      code: pr ? pr.starter : "# Write your code here\n", practice: pr, keys: true, draftKey: "lesson:" + ls.id, label: "Your turn code editor",
+      onPass: function () { progress.coded[ls.id] = 1; save(); }
+    }));
     app.appendChild(c1);
 
     var c2 = h("div", "card");
@@ -118,7 +288,7 @@
           fb.className = "fb ok"; fb.textContent = "🎉 " + q.success;
           progress.done[ls.id] = 1; save();
           var last = i >= lessons.length - 1;
-          var nb = h("button", "b", last ? "Finish 🏆" : "Next lesson →");
+          var nb = h("button", "b next", last ? "Finish 🏆" : "Next lesson →");
           nb.onclick = function () { last ? home() : lesson(i + 1); };
           nx.appendChild(nb); nb.focus();
         } else {
