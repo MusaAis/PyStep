@@ -11,7 +11,7 @@
 PyStep is a web course that teaches Python from zero with short stories, example code and quizzes.
 Each lesson explains one idea with an everyday comparison, so a beginner can understand it and remember it.
 
-**Demo:** [pystep.vercel.app](https://pystep.vercel.app)
+**Demo:** [pystep-one.vercel.app](https://pystep-one.vercel.app)
 
 ## Why it matters
 
