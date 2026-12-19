@@ -20,7 +20,10 @@ Each lesson explains one idea with an everyday comparison, so a beginner can und
 - Every example shows the code and the exact output it prints, and the learner can change it and run it.
 - Every lesson has a Your turn task. The learner types code, runs it, answers `input()` questions in the page, and presses Check my work.
 - Every lesson ends with a one-line rule to memorize.
-- A wrong quiz answer starts a cooldown that sends the learner back to read the lesson.
+- A wrong quiz answer starts a cooldown that sends the learner back to read the lesson. Each lesson has three questions, and a daily review brings old ones back.
+- A Bug hunt page gives broken programs to fix, which is what programmers do all day.
+- Tasks check how the code is written, so typing the expected output into `print()` does not pass.
+- After the first visit the course opens without internet, and progress can be saved to a file and loaded on another device.
 
 Details: [docs/lessons.md](docs/lessons.md)
 
@@ -54,7 +57,7 @@ Details: [docs/lessons.md](docs/lessons.md)
 - Learner code runs in the learner's browser with Pyodide in a Web Worker. Nothing a learner types reaches the server.
 - Vercel forwards requests under `/api` to the API server, so the browser talks to one site.
 - nginx on an Oracle Cloud Ubuntu server terminates HTTPS and passes requests to FastAPI.
-- FastAPI returns the lessons and their practice tasks from two JSON files and stores nothing.
+- FastAPI returns the lessons, their practice tasks and the bug hunt from JSON files and stores nothing.
 - Progress is saved in the learner's browser local storage.
 
 Details: [docs/index.md](docs/index.md)
@@ -69,7 +72,7 @@ Details: [docs/index.md](docs/index.md)
 | Python in the browser | Pyodide | 0.27.7 |
 | Server | nginx, certbot, systemd | Ubuntu packages |
 | Hosting | Vercel, Oracle Cloud, DuckDNS | n/a |
-| Tests | pytest, jsdom, GitHub Actions | 9.2, 26.1, n/a |
+| Tests and lint | pytest, jsdom, ruff, GitHub Actions | 9.2, 26.1, 0.17, n/a |
 
 ## Quick start
 
@@ -77,7 +80,7 @@ Details: [docs/index.md](docs/index.md)
 
    ```
    git clone https://github.com/MusaAis/PyStep.git && cd PyStep/backend
-   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+   python3 -m venv .venv && .venv/bin/pip install -r requirements.lock
    SERVE_FRONTEND=1 .venv/bin/uvicorn app.main:app
    ```
 
@@ -94,18 +97,20 @@ Details: [docs/index.md](docs/index.md)
 - nginx serves HTTPS with a Let's Encrypt certificate and limits each address to 10 requests per second.
 - The page sends a content security policy that blocks scripts from other origins. Learner code runs only inside a Web Worker in the learner's own browser.
 - Browser origins that are not on the allow list receive no cross-origin permission.
-- The service runs under systemd with no new privileges and restarts after a failure.
+- The service runs under systemd with no new privileges, a read-only view of the disk and no extra capabilities, and restarts after a failure.
+- `python scripts/check_deploy.py <address>` tests a running server for these properties.
 
 Scope and limits: [docs/security.md](docs/security.md)
 
 ## Roadmap
 
-- More lessons: files, classes and modules.
-- A fix-the-bug exercise type.
-- Syntax colors in the editor.
-- Optional accounts that keep progress across devices.
+Next: a printable completion certificate, predict-the-output and order-the-lines exercises, self-hosted Python and an installable app.
+Later: optional accounts, classroom mode with a teacher dashboard, Hausa and other languages, and more lessons.
+Big ideas: a lesson authoring tool, learning tracks and an offline classroom pack.
 
-Details: [docs/index.md](docs/index.md)
+Full list: [docs/roadmap.md](docs/roadmap.md)
+
+Deploying the server: [docs/deploy.md](docs/deploy.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and model
 
