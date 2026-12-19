@@ -9,8 +9,10 @@ import contextlib
 import difflib
 import io
 import json
+import os
 import random
 import sys
+import tempfile
 
 FILE = "<your code>"
 CURLY = {"\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'"}
@@ -120,10 +122,21 @@ def _make_input(inputs, out):
     return fake_input
 
 
+def _read_files(folder):
+    """The text files a program wrote in its own folder, so a lesson check can look at them."""
+    found = {}
+    for name in sorted(os.listdir(folder))[:10]:
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8", errors="replace") as f:
+                found[name] = f.read(OUTPUT_LIMIT)
+    return found
+
+
 def run(src, inputs=(), seed=1, write=None):
     """Run src with the typed answers in `inputs`. If the program asks for one more, needs_input is True
     and the caller runs it again with the new answer added (the program starts over each time)."""
-    out, ns, err, need, note, code = _Out(write), {"__name__": "__main__"}, None, False, None, None
+    out, ns, err, need, note, code, files = _Out(write), {"__name__": "__main__"}, None, False, None, None, {}
     try:
         code = compile(src, FILE, "exec")
     except SyntaxError as e:
@@ -136,23 +149,29 @@ def run(src, inputs=(), seed=1, write=None):
         if code is None:
             err = _explain(e, src, ns)
     if code is not None:
-        old_out, old_input = sys.stdout, builtins.input
+        old_out, old_input, old_cwd = sys.stdout, builtins.input, os.getcwd()
         sys.stdout, builtins.input = out, _make_input(inputs, out)
         random.seed(seed)
-        try:
-            exec(code, ns)
-        except NeedInput:
-            need = True
-        except SystemExit:
-            pass
-        except OutputLimit:
-            err = {"kind": "TooMuchOutput", "message": "The program printed a huge amount of text.", "line": None, "code": "",
-                   "hint": "Does a loop never stop? Something inside the loop must change so the question becomes False."}
-        except BaseException as e:  # noqa: BLE001 - every error is shown to the learner
-            err = _explain(e, src, ns)
-        finally:
-            sys.stdout, builtins.input = old_out, old_input
-    return {"out": "".join(out.parts), "ns": ns, "error": err, "needs_input": need, "note": note, "src": src}
+        with tempfile.TemporaryDirectory() as folder:  # files a program writes live here and vanish afterwards
+            os.chdir(folder)
+            try:
+                exec(code, ns)
+            except NeedInput:
+                need = True
+            except SystemExit:
+                pass
+            except OutputLimit:
+                err = {"kind": "TooMuchOutput", "message": "The program printed a huge amount of text.", "line": None, "code": "",
+                       "hint": "Does a loop never stop? Something inside the loop must change so the question becomes False."}
+            except BaseException as e:  # noqa: BLE001 - every error is shown to the learner
+                err = _explain(e, src, ns)
+            finally:
+                sys.stdout, builtins.input = old_out, old_input
+                try:
+                    files = _read_files(folder)
+                finally:
+                    os.chdir(old_cwd)
+    return {"out": "".join(out.parts), "ns": ns, "error": err, "needs_input": need, "note": note, "src": src, "files": files}
 
 
 def _capture(fn, *args):
@@ -200,7 +219,7 @@ def grade(src, practice, seed=1):
             return {"ok": False, "tell": "Your program stopped with an error, so I could not check it yet. Fix the error first.",
                     "error": r["error"], "out": r["out"]}
         env = {"__builtins__": builtins, "src": r["src"], "out": r["out"], "lines": r["out"].strip().splitlines(),
-               "ns": r["ns"], "err": r["error"], "inputs": list(inputs), "needs_more": r["needs_input"], "capture": _capture}
+               "ns": r["ns"], "files": r["files"], "err": r["error"], "inputs": list(inputs), "needs_more": r["needs_input"], "capture": _capture}
         env.update(_source_tools(r["src"]))
         for c in practice.get("checks", []):
             try:

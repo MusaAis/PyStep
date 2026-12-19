@@ -143,3 +143,24 @@ def test_bug_cannot_be_fixed_by_printing_the_answer(bug_id):
 
 def test_bug_ids_are_unique_and_different_from_lesson_ids():
     assert len(set(BUG_IDS)) == len(BUG_IDS) >= 10
+
+
+def test_files_a_program_writes_stay_in_a_private_folder(tmp_path, monkeypatch):
+    import os
+    monkeypatch.chdir(tmp_path)
+    r = runner.run('with open("notes.txt", "w") as f:\n    f.write("hi\\n")\nprint(open("notes.txt").read().strip())')
+    assert r["error"] is None and r["out"] == "hi\n"
+    assert r["files"] == {"notes.txt": "hi\n"}
+    assert os.listdir(tmp_path) == [] and os.getcwd() == str(tmp_path)
+
+
+def test_each_run_starts_with_an_empty_folder():
+    runner.run('open("a.txt", "w").write("1")')
+    assert runner.run('import os\nprint(os.listdir("."))')["out"] == "[]\n"
+
+
+def test_the_folder_is_restored_after_an_error():
+    import os
+    before = os.getcwd()
+    r = runner.run('open("x.txt", "w").write("1")\nraise ValueError("no")')
+    assert r["error"]["kind"] == "ValueError" and r["files"] == {"x.txt": "1"} and os.getcwd() == before

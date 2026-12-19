@@ -42,7 +42,7 @@ Every lesson has an entry with the same `id` in `backend/app/practice.json`. The
 | `allow_error` | boolean | Optional. Set it when the task is to cause an error. Checks can then read `err`. |
 | `hint`, `solution` | string | Shown by the Hint and Show an answer buttons. |
 
-A `test` can use these names: `src` (the code), `out` (everything printed), `lines` (the printed lines), `ns` (the program's variables), `err` (the error, or `None`), `inputs`, `needs_more` (the program asked for more answers than `runs` gave) and `capture(fn, *args)` (what a function printed).
+A `test` can use these names: `src` (the code), `out` (everything printed), `lines` (the printed lines), `ns` (the program's variables), `err` (the error, or `None`), `inputs`, `needs_more` (the program asked for more answers than `runs` gave) and `files` (a dictionary of the text files the program wrote, by name) and `capture(fn, *args)` (what a function printed).
 
 Checks can also look at how the program is written. These helpers read the syntax tree, so a word in a comment or a string does not count:
 
@@ -85,6 +85,7 @@ The editor runs Python in the learner's own browser with Pyodide, inside a Web W
 - A service worker (`frontend/sw.js`) saves the page files, the lessons and the Python files after the first visit, so the lessons and the editor open without a connection. Change `VERSION` in `sw.js` when a page file changes.
 - `input()` asks its question under the code. The program runs again from the start with each new answer added, so a program that prints random numbers uses a fixed seed.
 - A program that runs for more than 5 seconds is stopped and the worker restarts. A program that prints more than 20000 characters is stopped.
+- Every run happens in its own empty temporary folder. Files a program writes can be read by lesson checks through `files`, and vanish after the run.
 - Error messages name the line and add a plain-English hint.
 
 ## Code colors
