@@ -19,7 +19,7 @@ def load_lessons() -> list[dict]:
     ids = set()
     for ls in lessons:
         assert isinstance(ls["quiz"], list) and ls["quiz"], f"lesson {ls['id']} needs at least one quiz question"
-        for n, q in enumerate(ls["quiz"], 1):
+        for n, q in enumerate(ls["quiz"] + ls.get("review", []), 1):
             assert len(q["options"]) >= 2, f"lesson {ls['id']} question {n} needs 2+ options"
             assert len(set(q["options"])) == len(q["options"]), f"lesson {ls['id']} question {n} repeats an option"
             assert 0 <= q["answer"] < len(q["options"]), f"bad answer index in lesson {ls['id']} question {n}"

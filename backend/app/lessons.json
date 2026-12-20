@@ -81,6 +81,18 @@
     "answer": 1,
     "success": "Right! The sticker is the name. Sam is what is inside."
    }
+  ],
+  "review": [
+   {
+    "question": "Which line puts the number 5 in a box called score?",
+    "options": [
+     "5 = score",
+     "score = 5",
+     "score is 5"
+    ],
+    "answer": 1,
+    "success": "Yes! The name of the box goes on the left of the equals sign."
+   }
   ]
  },
  {
@@ -122,6 +134,18 @@
     ],
     "answer": 0,
     "success": "Right! Times is a star, never the letter x."
+   }
+  ],
+  "review": [
+   {
+    "question": "What does print(10 / 4) show?",
+    "options": [
+     "2",
+     "2.0",
+     "2.5"
+    ],
+    "answer": 2,
+    "success": "Right! Division with / keeps the part after the point."
    }
   ]
  },
@@ -165,6 +189,18 @@
     "answer": 2,
     "success": "Right! Quotes make it text, even when it looks like a number."
    }
+  ],
+  "review": [
+   {
+    "question": "What does print(\"Hi\" + \" \" + \"Sam\") show?",
+    "options": [
+     "Hi Sam",
+     "HiSam",
+     "Hi + Sam"
+    ],
+    "answer": 0,
+    "success": "Yes! + joins strings, and the middle string is a space."
+   }
   ]
  },
  {
@@ -206,6 +242,18 @@
     ],
     "answer": 1,
     "success": "Right! The words inside input( ) are the question the learner sees."
+   }
+  ],
+  "review": [
+   {
+    "question": "In print(\"Nice to meet you, \" + name), what is name?",
+    "options": [
+     "The question Python asks",
+     "A function Python already has",
+     "The box that holds the learner's answer"
+    ],
+    "answer": 2,
+    "success": "Right! name is the box we filled with input( )."
    }
   ]
  },
@@ -249,6 +297,18 @@
     "answer": 0,
     "success": "Right! if, else, for, while and def lines all end with a colon."
    }
+  ],
+  "review": [
+   {
+    "question": "Which sign asks: are these two things the same?",
+    "options": [
+     "==",
+     "=",
+     "=>"
+    ],
+    "answer": 0,
+    "success": "Yes! One equals sign puts something in a box. Two ask a question."
+   }
   ]
  },
  {
@@ -290,6 +350,18 @@
     ],
     "answer": 2,
     "success": "Right! fruits.append(\"kiwi\") adds kiwi at the end."
+   }
+  ],
+  "review": [
+   {
+    "question": "In [\"a\", \"b\", \"c\"], which pocket number holds \"a\"?",
+    "options": [
+     "1",
+     "0",
+     "a"
+    ],
+    "answer": 1,
+    "success": "Right! Counting starts at 0."
    }
   ]
  },
@@ -333,6 +405,18 @@
     "answer": 1,
     "success": "Right! The key is what you look up. The value is what you get."
    }
+  ],
+  "review": [
+   {
+    "question": "What does person[\"age\"] do?",
+    "options": [
+     "Makes a new list called age",
+     "Deletes the key age",
+     "Looks up the value stored under the key age"
+    ],
+    "answer": 2,
+    "success": "Yes! You give the key and the dictionary gives back its value."
+   }
   ]
  },
  {
@@ -374,6 +458,18 @@
     ],
     "answer": 0,
     "success": "Right! The 4 spaces show which lines belong inside the loop."
+   }
+  ],
+  "review": [
+   {
+    "question": "What numbers does range(3) give the for loop?",
+    "options": [
+     "0, 1, 2",
+     "1, 2, 3",
+     "0, 1, 2, 3"
+    ],
+    "answer": 0,
+    "success": "Right! It counts 3 times, starting from 0."
    }
   ]
  },
@@ -458,6 +554,18 @@
     ],
     "answer": 1,
     "success": "Right! cheer(\"Ali\") puts Ali into the name box."
+   }
+  ],
+  "review": [
+   {
+    "question": "Why make a function?",
+    "options": [
+     "To make Python run faster",
+     "To reuse the same steps by calling its name",
+     "Because Python needs one to start"
+    ],
+    "answer": 1,
+    "success": "Yes! Write the steps once and cast them whenever you like."
    }
   ]
  },
@@ -626,6 +734,18 @@
     ],
     "answer": 0,
     "success": "Yes! In rex.bark(), self is rex."
+   }
+  ],
+  "review": [
+   {
+    "question": "Which word starts the cookie cutter in Python?",
+    "options": [
+     "def",
+     "object",
+     "class"
+    ],
+    "answer": 2,
+    "success": "Right! class Dog: starts the cutter. def starts a function."
    }
   ]
  },

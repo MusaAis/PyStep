@@ -26,6 +26,7 @@ Lessons live in `backend/app/lessons.json`. The file is a list of objects with t
 | `quiz[].options` | list of strings | Two or more different answers. |
 | `quiz[].answer` | integer | Index of the right option in `options`. Spread the right answers over different positions. |
 | `quiz[].success` | string | Message shown after the right answer. |
+| `review` | list (optional) | Extra questions with the same fields as `quiz`. The lesson page never shows them. Only the daily review asks them, once the lesson is finished, so the review stays fresh. |
 
 The server checks the file at startup. It stops if an `id` repeats, if a question has fewer than two options or repeats an option, or if `answer` is out of range.
 The browser shuffles the options for each learner.

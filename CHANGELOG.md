@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ten more quiz questions that only the daily review asks (`review` in `lessons.json`), so the review stays fresh without making lessons longer.
 - Roadmap in `docs/roadmap.md` (printable certificate, accounts, classroom mode, languages and more).
 - Contribution guide, issue and pull request templates, and `ruff` in CI.
 - Deployment: stricter systemd options, nginx with http to https redirect and HSTS (`nginx.https.conf`), exact dependency versions (`requirements.lock`), a step-by-step guide (`docs/deploy.md`) and `scripts/check_deploy.py` that tests a running server.

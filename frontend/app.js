@@ -458,7 +458,7 @@
     var c = h("div", "card");
     c.appendChild(h("h2", null, "🔁 Daily review"));
     var pool = [];
-    lessons.forEach(function (ls) { if (progress.done[ls.id]) ls.quiz.forEach(function (q) { pool.push(q); }); });
+    lessons.forEach(function (ls) { if (progress.done[ls.id]) ls.quiz.concat(ls.review || []).forEach(function (q) { pool.push(q); }); });
     if (!pool.length) {
       c.appendChild(h("p", null, "Finish a lesson first. Then three questions from the lessons you have done will wait for you here every day."));
       app.appendChild(c); return;
